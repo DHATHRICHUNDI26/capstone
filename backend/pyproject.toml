@@ -1,0 +1,27 @@
+[project]
+name = "enterprise-ai-knowledge-assistant-backend"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "alembic>=1.20.1",
+    "chromadb>=1.5.9",
+    "email-validator>=2.4.0",
+    "fastapi>=0.168.1",
+    "google-genai>=3.9.0",
+    "langfuse>=5.3.0",
+    "psycopg[binary]>=3.3.10",
+    "pwdlib[argon2]>=0.4.2",
+    "pydantic-settings>=2.16.4",
+    "pyjwt[crypto]>=2.15.1",
+    "pypdf>=7.4.0",
+    "python-multipart>=0.0.34",
+    "sqlalchemy>=2.1.10",
+    "uvicorn[standard]>=0.57.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
