@@ -1,4 +1,4 @@
-﻿import pytest
+import pytest
 
 from app.services import document_indexing
 
@@ -22,7 +22,7 @@ def test_document_indexing_pipeline(monkeypatch):
     embedding_calls = []
     stored_data = {}
 
-    def mock_embedding(text, title=None):
+    def mock_embedding(text, title=None, user_id=None):
         embedding_calls.append((text, title))
         return embeddings[len(embedding_calls) - 1]
 
@@ -91,7 +91,7 @@ def test_indexing_stops_when_embedding_fails(monkeypatch):
 
     upsert_called = False
 
-    def mock_embedding(text, title=None):
+    def mock_embedding(text, title=None, user_id=None):
         raise RuntimeError("Mock embedding failure")
 
     def mock_upsert(**kwargs):

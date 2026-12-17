@@ -1,0 +1,175 @@
+.user-management-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.user-management-heading h1 {
+  margin: 0 0 6px;
+  color: #18213b;
+}
+.user-management-heading p,
+.users-list-heading p {
+  margin: 0;
+  color: #758096;
+}
+.user-create-section,
+.users-list-section {
+  background: #fff;
+  border: 1px solid #e5e9f1;
+  border-radius: 12px;
+  padding: 24px;
+}
+.user-create-section h2,
+.users-list-heading h2 {
+  margin: 0 0 18px;
+  color: #18213b;
+}
+.user-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+.user-form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.user-form-field label {
+  color: #18213b;
+  font-size: 14px;
+  font-weight: 600;
+}
+.user-form-field input,
+.user-form-field select,
+.user-role-control select {
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #d7dce7;
+  border-radius: 7px;
+  background: #fff;
+  color: #18213b;
+  font: inherit;
+}
+.user-create-section button,
+.user-save-button,
+.users-pagination button {
+  border: 0;
+  border-radius: 7px;
+  padding: 10px 16px;
+  background: #5267d9;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.user-create-section button:disabled,
+.user-save-button:disabled,
+.users-pagination button:disabled,
+.users-list-section button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.users-list-heading {
+  margin-bottom: 18px;
+}
+.users-list-heading h2 {
+  margin-bottom: 5px;
+}
+.users-table-container {
+  width: 100%;
+  overflow-x: auto;
+}
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.users-table th,
+.users-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e5e9f1;
+  color: #18213b;
+  font-size: 14px;
+  white-space: nowrap;
+}
+.users-table th {
+  background: #f7f8fb;
+  color: #58647a;
+  font-weight: 600;
+}
+.user-role-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.user-role-control select {
+  min-width: 115px;
+  padding: 7px 9px;
+}
+.user-save-button {
+  padding: 8px 12px;
+}
+.user-status {
+  display: inline-block;
+  border-radius: 20px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.user-status.active {
+  background: #e7f7ee;
+  color: #16834a;
+}
+.user-status.inactive {
+  background: #fff0ed;
+  color: #bd4938;
+}
+.user-deactivate-button,
+.user-activate-button {
+  border: 1px solid #e5e9f1;
+  border-radius: 7px;
+  padding: 8px 11px;
+  background: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+.user-deactivate-button {
+  color: #bd4938;
+}
+.user-activate-button {
+  color: #16834a;
+}
+.users-empty {
+  padding: 28px !important;
+  text-align: center;
+  color: #758096 !important;
+}
+.users-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 20px;
+  color: #58647a;
+  font-size: 14px;
+}
+.user-success {
+  padding: 12px 16px;
+  border: 1px solid #b9e7cb;
+  border-radius: 8px;
+  background: #eaf8ef;
+  color: #16834a;
+}
+@media (max-width: 650px) {
+  .user-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .user-create-section,
+  .users-list-section {
+    padding: 16px;
+  }
+  .users-pagination {
+    gap: 10px;
+  }
+}

@@ -36,13 +36,14 @@ class FakeSession:
 def document():
     return SimpleNamespace(
         id=uuid4(),
+        uploaded_by=uuid4(),
         file_path="uploads/test.txt",
         file_type="txt",
         title="Test Document",
         processing_status="pending",
         error_message=None,
         updated_at=datetime.now(timezone.utc),
-    )
+)
 def setup_processing(monkeypatch, document, scalar_results):
     session = FakeSession(document, scalar_results)
     monkeypatch.setattr(

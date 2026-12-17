@@ -87,7 +87,8 @@ def _query_documents(
 
     # Step 2: Generate the query embedding.
     query_embedding = ai_service.generate_query_embedding(
-        query=question
+        query=question,
+        user_id=current_user.id,
     )
 
     # Step 3: Search only authorized documents.
@@ -213,6 +214,7 @@ def _query_documents(
     answer = ai_service.generate_answer(
         question=question,
         context=context,
+        user_id=current_user.id,
     )
 
     # Step 7: Return answer and source references.

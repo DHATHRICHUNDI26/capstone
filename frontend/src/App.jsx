@@ -8,6 +8,8 @@ import Documents from "./pages/Documents";
 import DocumentDetails from "./pages/DocumentDetails";
 import SupportAssistant from "./pages/SupportAssistant";
 import Approvals from "./pages/Approvals";
+import UserManagement from "./pages/UserManagement";
+import AdminDashboard from "./pages/AdminDashboard";
 function Unauthorized() {
   return (
     <div>
@@ -38,12 +40,17 @@ export default function App() {
               >
                 <Route path="/approvals" element={<Approvals />} />
               </Route>
+              <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+                <Route path="/users" element={<UserManagement />} />
+              </Route>
+              <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
+  <Route path="/users" element={<UserManagement />} />
+  <Route path="/admin" element={<AdminDashboard />} />
+</Route>
             </Route>
             <Route
               path="/support"
-              element={
-                <ProtectedRoute allowedRoles={["employee"]} />
-              }
+              element={<ProtectedRoute allowedRoles={["employee"]} />}
             >
               <Route index element={<SupportAssistant />} />
             </Route>

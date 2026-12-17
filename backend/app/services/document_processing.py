@@ -60,6 +60,7 @@ def process_document(document_id: str) -> None:
         file_path = document.file_path
         file_type = f".{document.file_type}"
         title = document.title
+        uploaded_by = document.uploaded_by
         try:
             # Extract, chunk, embed, and index the document.
             index_document(
@@ -68,6 +69,7 @@ def process_document(document_id: str) -> None:
                 file_path=file_path,
                 file_type=file_type,
                 title=title,
+                user_id=uploaded_by,
             )
             # Mark processing as successful.
             completed_at = datetime.now(timezone.utc)
@@ -130,3 +132,4 @@ def process_document(document_id: str) -> None:
                 "Previous vector cleanup failed for document %s.",
                 document_id,
             )
+

@@ -1,12 +1,62 @@
-﻿from fastapi import HTTPException, Request
+﻿from time import perf_counter
+from fastapi import HTTPException, Request
 from google.genai import types
 from sqlalchemy.orm import Session
-from app.core.observability import observe, update_observation
+from app.core.config import settings
+from app.core.observability import (
+    observe,
+    update_observation,
+    extract_gemini_usage,
+)
+from app.services.ai_usage import record_ai_usage
 from app.services.workflow_tools import WORKFLOW_TOOLS
 from app.services.workflow_tool_executor import execute_workflow_tool
 from app.shared.ai_service import ai_service
-from app.core.config import settings
 MAX_TOOL_CALLS = 5
+def _generate_workflow_response(
+    client,
+    *,
+    contents,
+    config,
+    user_id,
+):
+    """Generate one Gemini response and persist its usage."""
+    started_at = perf_counter()
+    model_name = settings.gemini_generation_model
+    try:
+        response = client.models.generate_content(
+            model=model_name,
+            contents=contents,
+            config=config,
+        )
+        usage = extract_gemini_usage(
+            getattr(response, "usage_metadata", None)
+        )
+        record_ai_usage(
+            user_id=user_id,
+            model_name=model_name,
+            operation="workflow-agent",
+            input_tokens=usage.get("input", 0),
+            output_tokens=usage.get("output", 0),
+            latency_ms=max(
+                0,
+                int((perf_counter() - started_at) * 1000),
+            ),
+            status="success",
+        )
+        return response
+    except Exception:
+        record_ai_usage(
+            user_id=user_id,
+            model_name=model_name,
+            operation="workflow-agent",
+            latency_ms=max(
+                0,
+                int((perf_counter() - started_at) * 1000),
+            ),
+            status="failure",
+        )
+        raise
 def run_workflow_agent(
     message: str,
     db: Session,
@@ -39,10 +89,11 @@ def run_workflow_agent(
         ),
         temperature=0.2,
     )
-    response = client.models.generate_content(
-        model=settings.gemini_generation_model,
+    response = _generate_workflow_response(
+        client,
         contents=contents,
         config=config,
+        user_id=current_user.id,
     )
     tool_call_count = 0
     while True:
@@ -70,7 +121,7 @@ def run_workflow_agent(
             with observe(
                 name="workflow-tool-execution",
                 as_type="tool",
-                 model=settings.gemini_generation_model,
+                model=settings.gemini_generation_model,
                 metadata={"tool_name": function_call.name},
             ) as observation:
                 try:
@@ -114,8 +165,9 @@ def run_workflow_agent(
                 parts=function_response_parts,
             )
         )
-        response = client.models.generate_content(
-            model=settings.gemini_generation_model,
+        response = _generate_workflow_response(
+            client,
             contents=contents,
             config=config,
+            user_id=current_user.id,
         )

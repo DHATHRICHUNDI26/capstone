@@ -1,3 +1,4 @@
+
 from datetime import datetime, timezone
 from pathlib import Path
 from uuid import UUID
@@ -12,16 +13,16 @@ from fastapi import (
     UploadFile,
     status,
 )
-from sqlalchemy import delete,exists, func, select
+from sqlalchemy import delete, exists, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
-
 
 from app.core.database import get_db
 from app.core.dependencies import get_current_user, require_roles
 from app.models.document import Document
 from app.models.document_processing_log import DocumentProcessingLog
 from app.models.document_role_permissions import DocumentRolePermission
+from app.models.role import Role
 from app.schemas.document import (
     DocumentDetailResponse,
     DocumentListItem,
@@ -30,11 +31,11 @@ from app.schemas.document import (
     DocumentUploadResponse,
     DocumentPermissionUpdateRequest,
     DocumentPermissionUpdateResponse,
+    DocumentPermissionResponse,
 )
 from app.services.document_processing import process_document
 from app.services.document_storage import save_document_file
 from app.services.document_validation import validate_document_content
-from app.models.role import Role
 
 router = APIRouter(
     prefix="/documents",
@@ -168,6 +169,7 @@ def upload_document(
     finally:
         file.file.close()
 
+
 @router.get(
     "",
     response_model=DocumentListResponse,
@@ -229,6 +231,8 @@ def list_documents(
         page_size=page_size,
         total_pages=total_pages,
     )
+
+
 @router.get(
     "/{document_id}",
     response_model=DocumentDetailResponse,
@@ -267,6 +271,8 @@ def get_document_details(
             )
 
     return document
+
+
 @router.get(
     "/{document_id}/status",
     response_model=DocumentProcessingStatusResponse,
@@ -288,10 +294,10 @@ def get_document_processing_status(
             detail="Document not found",
         )
 
-    # Admins can access all documents
+    # Admins can access all documents.
     if current_user.role.name != "Admin":
 
-        # Check whether the user's role has permission
+        # Check whether the user's role has permission.
         permission = db.scalar(
             select(DocumentRolePermission.id).where(
                 DocumentRolePermission.document_id == document_id,
@@ -305,7 +311,7 @@ def get_document_processing_status(
                 detail="You do not have permission to access this document",
             )
 
-    # Retrieve the latest processing attempt
+    # Retrieve the latest processing attempt.
     latest_attempt = db.scalar(
         select(DocumentProcessingLog)
         .where(
@@ -323,6 +329,44 @@ def get_document_processing_status(
         error_message=document.error_message,
         latest_attempt=latest_attempt,
     )
+
+
+@router.get(
+    "/{document_id}/permissions",
+    response_model=DocumentPermissionResponse,
+    status_code=status.HTTP_200_OK,
+)
+def get_document_permissions(
+    document_id: UUID,
+    db: Session = Depends(get_db),
+    current_user=Depends(require_roles("Admin")),
+):
+    # Verify document exists.
+    document = db.scalar(
+        select(Document).where(Document.id == document_id)
+    )
+
+    if document is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Document not found",
+        )
+
+    # Retrieve currently assigned role IDs.
+    role_ids = db.scalars(
+        select(DocumentRolePermission.role_id)
+        .where(
+            DocumentRolePermission.document_id == document_id
+        )
+        .order_by(DocumentRolePermission.role_id)
+    ).all()
+
+    return DocumentPermissionResponse(
+        document_id=document_id,
+        role_ids=role_ids,
+    )
+
+
 @router.patch(
     "/{document_id}/permissions",
     response_model=DocumentPermissionUpdateResponse,

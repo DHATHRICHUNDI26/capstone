@@ -252,3 +252,282 @@
   color: #5267d9;
   text-decoration: underline;
 }
+/* Manage Access button */
+.manage-access-button {
+  padding: 8px 13px;
+  border: 1px solid #d9defb;
+  border-radius: 7px;
+  background: #f3f4ff;
+  color: #5267d9;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.manage-access-button:hover {
+  background: #5267d9;
+  border-color: #5267d9;
+  color: white;
+}
+
+/* Modal overlay */
+.permissions-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(19, 28, 48, 0.55);
+  backdrop-filter: blur(3px);
+}
+
+/* Modal container */
+.permissions-modal {
+  width: 100%;
+  max-width: 480px;
+  background: #ffffff;
+  border-radius: 14px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  overflow: hidden;
+  animation: permissions-modal-enter 0.2s ease-out;
+}
+
+@keyframes permissions-modal-enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Header */
+.permissions-modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  padding: 25px 26px 20px;
+  border-bottom: 1px solid #edf0f5;
+}
+
+.permissions-modal-label {
+  color: #6575d9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.permissions-modal-header h2 {
+  margin: 8px 0 5px;
+  color: #18213b;
+  font-size: 22px;
+}
+
+.permissions-modal-header p {
+  margin: 0;
+  color: #8992a5;
+  font-size: 13px;
+}
+
+.permissions-modal-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 7px;
+  background: #f3f5f9;
+  color: #667085;
+  font-size: 23px;
+  cursor: pointer;
+}
+
+.permissions-modal-close:hover {
+  background: #e9ecf3;
+}
+
+.permissions-modal-close:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+
+/* Document information */
+.permissions-document-info {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 20px 26px;
+  padding: 14px;
+  border: 1px solid #e8ebf3;
+  border-radius: 9px;
+  background: #f9faff;
+}
+
+.permissions-document-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  background: #e9edff;
+  color: #5267d9;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.permissions-document-info strong,
+.permissions-document-info span {
+  display: block;
+}
+
+.permissions-document-info strong {
+  color: #293650;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+
+.permissions-document-info div span {
+  margin-top: 4px;
+  color: #8992a5;
+  font-size: 11px;
+}
+
+/* Role selection */
+.permissions-modal-body {
+  padding: 0 26px 22px;
+}
+
+.permissions-modal-body h3 {
+  margin: 0 0 13px;
+  color: #344054;
+  font-size: 13px;
+}
+
+.permissions-role-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.permissions-role-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 15px;
+  border: 1px solid #e5e9f1;
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.permissions-role-card:hover {
+  border-color: #aab5f4;
+  background: #fafaff;
+}
+
+.permissions-role-card.selected {
+  border-color: #8998ed;
+  background: #f4f5ff;
+}
+
+.permissions-role-details strong,
+.permissions-role-details span {
+  display: block;
+}
+
+.permissions-role-details strong {
+  color: #293650;
+  font-size: 13px;
+}
+
+.permissions-role-details span {
+  margin-top: 4px;
+  color: #8992a5;
+  font-size: 11px;
+}
+
+.permissions-role-card input {
+  width: 17px;
+  height: 17px;
+  accent-color: #5267d9;
+  cursor: pointer;
+}
+
+.permissions-loading {
+  padding: 20px 0;
+  color: #758096;
+  font-size: 13px;
+}
+
+/* Footer */
+.permissions-modal-footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 17px 26px;
+  border-top: 1px solid #edf0f5;
+  background: #fafbfc;
+}
+
+.permissions-cancel-button,
+.permissions-save-button {
+  padding: 10px 17px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.permissions-cancel-button {
+  border: 1px solid #dce2ed;
+  background: white;
+  color: #526078;
+}
+
+.permissions-cancel-button:hover {
+  background: #f0f2f6;
+}
+
+.permissions-save-button {
+  border: 1px solid #5267d9;
+  background: #5267d9;
+  color: white;
+}
+
+.permissions-save-button:hover:not(:disabled) {
+  background: #4055c5;
+}
+
+.permissions-cancel-button:disabled,
+.permissions-save-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+@media (max-width: 500px) {
+  .permissions-modal-overlay {
+    padding: 12px;
+  }
+
+  .permissions-modal-header,
+  .permissions-modal-body {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+
+  .permissions-document-info {
+    margin-left: 18px;
+    margin-right: 18px;
+  }
+
+  .permissions-modal-footer {
+    padding: 15px 18px;
+  }
+}

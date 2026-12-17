@@ -69,9 +69,12 @@ class DocumentDetailResponse(BaseModel):
 
 
 class DocumentPermissionUpdateRequest(BaseModel):
-    role_ids: list[int] = Field(default_factory=list)
+    role_ids: list[int]
 
 
 class DocumentPermissionUpdateResponse(BaseModel):
+    document_id: UUID
+    role_ids: list[int]
+class DocumentPermissionResponse(BaseModel):
     document_id: UUID
     role_ids: list[int]

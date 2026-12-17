@@ -3,6 +3,12 @@ import { Link } from "react-router-dom";
 import { apiRequest } from "../services/api";
 import { useAuth } from "../context/AuthContext";
 
+const ROLES = [
+  { id: 1, name: "Admin", description: "Administrative access" },
+  { id: 2, name: "Employee", description: "Employee access" },
+  { id: 3, name: "Viewer", description: "Read-only access" },
+];
+
 export default function Documents() {
   const { user } = useAuth();
 
@@ -18,14 +24,26 @@ export default function Documents() {
   const [uploadSuccess, setUploadSuccess] = useState("");
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const canUpload = ["admin", "employee"].includes(
-    user?.role?.toLowerCase()
-  );
+  // Document access management
+  const [selectedDocument, setSelectedDocument] = useState(null);
+  const [selectedRoleIds, setSelectedRoleIds] = useState([]);
+  const [permissionLoading, setPermissionLoading] = useState(false);
+  const [permissionLoaded, setPermissionLoaded] = useState(false);
+  const [permissionSaving, setPermissionSaving] = useState(false);
+  const [permissionError, setPermissionError] = useState("");
+  const [permissionSuccess, setPermissionSuccess] = useState("");
+
+  const userRole = user?.role?.toLowerCase();
+
+  const canUpload = ["admin", "employee"].includes(userRole);
+  const canManageAccess = userRole === "admin";
 
   useEffect(() => {
     let ignore = false;
 
     async function fetchDocuments() {
+      setLoading(true);
+
       try {
         const data = await apiRequest(
           `/documents?page=${page}&page_size=10`
@@ -117,6 +135,88 @@ export default function Documents() {
     }
   }
 
+  function closePermissionsModal() {
+    if (permissionSaving) return;
+
+    setSelectedDocument(null);
+    setSelectedRoleIds([]);
+    setPermissionLoading(false);
+    setPermissionLoaded(false);
+    setPermissionError("");
+    setPermissionSuccess("");
+  }
+
+  async function handleManageAccess(document) {
+    if (selectedDocument?.id === document.id) {
+      closePermissionsModal();
+      return;
+    }
+
+    setSelectedDocument(document);
+    setSelectedRoleIds([]);
+    setPermissionLoading(true);
+    setPermissionLoaded(false);
+    setPermissionError("");
+    setPermissionSuccess("");
+
+    try {
+      const data = await apiRequest(
+        `/documents/${document.id}/permissions`
+      );
+
+      // Ignore a response if the modal has since been closed
+      // or another document has been selected.
+      setSelectedRoleIds(data.role_ids.map(Number));
+      setPermissionLoaded(true);
+    } catch (err) {
+      setPermissionError(err.message);
+    } finally {
+      setPermissionLoading(false);
+    }
+  }
+
+  function handleRoleChange(roleId) {
+    setSelectedRoleIds((current) =>
+      current.includes(roleId)
+        ? current.filter((id) => id !== roleId)
+        : [...current, roleId]
+    );
+
+    setPermissionError("");
+    setPermissionSuccess("");
+  }
+
+  async function handleSavePermissions() {
+    if (!selectedDocument || !permissionLoaded || permissionSaving) {
+      return;
+    }
+
+    setPermissionSaving(true);
+    setPermissionError("");
+    setPermissionSuccess("");
+
+    try {
+      const data = await apiRequest(
+        `/documents/${selectedDocument.id}/permissions`,
+        {
+          method: "PATCH",
+          body: {
+            role_ids: selectedRoleIds,
+          },
+        }
+      );
+
+      setSelectedRoleIds(data.role_ids.map(Number));
+      setPermissionSuccess(
+        "Document access permissions updated successfully."
+      );
+    } catch (err) {
+      setPermissionError(err.message);
+    } finally {
+      setPermissionSaving(false);
+    }
+  }
+
   return (
     <section className="documents-page">
       <div className="documents-heading">
@@ -184,13 +284,17 @@ export default function Documents() {
                   <th>Uploaded By</th>
                   <th>Processing Status</th>
                   <th>Created At</th>
+                  {canManageAccess && <th>Access</th>}
                 </tr>
               </thead>
 
               <tbody>
                 {documents.length === 0 ? (
                   <tr>
-                    <td colSpan="6" className="empty-documents">
+                    <td
+                      colSpan={canManageAccess ? 7 : 6}
+                      className="empty-documents"
+                    >
                       No documents found.
                     </td>
                   </tr>
@@ -231,6 +335,20 @@ export default function Documents() {
                           document.created_at
                         ).toLocaleDateString()}
                       </td>
+
+                      {canManageAccess && (
+                        <td>
+                          <button
+                            type="button"
+                            className="manage-access-button"
+                            onClick={() =>
+                              handleManageAccess(document)
+                            }
+                          >
+                            Manage Access
+                          </button>
+                        </td>
+                      )}
                     </tr>
                   ))
                 )}
@@ -259,6 +377,133 @@ export default function Documents() {
             </button>
           </div>
         </>
+      )}
+
+      {/* Admin document access modal */}
+      {canManageAccess && selectedDocument && (
+        <div
+          className="permissions-modal-overlay"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              closePermissionsModal();
+            }
+          }}
+        >
+          <div
+            className="permissions-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="permissions-modal-title"
+          >
+            <div className="permissions-modal-header">
+              <div>
+                <span className="permissions-modal-label">
+                  DOCUMENT SETTINGS
+                </span>
+
+                <h2 id="permissions-modal-title">
+                  Manage Access
+                </h2>
+
+                <p>
+                  Choose which roles can access this document.
+                </p>
+              </div>
+
+              <button
+                type="button"
+                className="permissions-modal-close"
+                onClick={closePermissionsModal}
+                disabled={permissionSaving}
+                aria-label="Close"
+              >
+                &times;
+              </button>
+            </div>
+
+            <div className="permissions-document-info">
+              <span className="permissions-document-icon">
+                DOC
+              </span>
+
+              <div>
+                <strong>{selectedDocument.title}</strong>
+                <span>Document access permissions</span>
+              </div>
+            </div>
+
+            <div className="permissions-modal-body">
+              <h3>Who can access this document?</h3>
+
+              {permissionLoading ? (
+                <p className="permissions-loading">
+                  Loading current permissions...
+                </p>
+              ) : permissionLoaded ? (
+                <div className="permissions-role-list">
+                  {ROLES.map((role) => (
+                    <label
+                      key={role.id}
+                      className={`permissions-role-card ${
+                        selectedRoleIds.includes(role.id)
+                          ? "selected"
+                          : ""
+                      }`}
+                    >
+                      <div className="permissions-role-details">
+                        <strong>{role.name}</strong>
+                        <span>{role.description}</span>
+                      </div>
+
+                      <input
+                        type="checkbox"
+                        checked={selectedRoleIds.includes(role.id)}
+                        onChange={() => handleRoleChange(role.id)}
+                        disabled={permissionSaving}
+                      />
+                    </label>
+                  ))}
+                </div>
+              ) : null}
+
+              {permissionError && (
+                <div className="error-panel">
+                  {permissionError}
+                </div>
+              )}
+
+              {permissionSuccess && (
+                <div className="upload-success">
+                  {permissionSuccess}
+                </div>
+              )}
+            </div>
+
+            <div className="permissions-modal-footer">
+              <button
+                type="button"
+                className="permissions-cancel-button"
+                onClick={closePermissionsModal}
+                disabled={permissionSaving}
+              >
+                Cancel
+              </button>
+
+              <button
+                type="button"
+                className="permissions-save-button"
+                onClick={handleSavePermissions}
+                disabled={
+                  permissionLoading ||
+                  !permissionLoaded ||
+                  permissionSaving
+                }
+              >
+                {permissionSaving ? "Saving..." : "Save Changes"}
+              </button>
+            </div>
+          </div>
+        </div>
       )}
     </section>
   );

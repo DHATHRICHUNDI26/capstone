@@ -11,7 +11,7 @@ export default function Login() {
     event.preventDefault();
     setError("");
     try {
-      await login(email, password);
+      await login(email.trim(), password);
       navigate("/", { replace: true });
     } catch (err) {
       setError(err.message);

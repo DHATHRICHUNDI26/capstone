@@ -333,3 +333,83 @@ def test_missing_token_cannot_update_document_permissions(client):
     )
 
     assert response.status_code == 401
+def test_admin_can_get_document_permissions(client, mock_db):
+    admin = make_user("Admin", 1)
+    document = make_document()
+
+    mock_db.scalar.side_effect = [admin, document]
+    mock_db.scalars.return_value.all.return_value = [2, 3]
+
+    response = client.get(
+        f"/api/v1/documents/{document.id}/permissions",
+        headers=auth_headers(admin),
+    )
+
+    assert response.status_code == 200
+    assert response.json() == {
+        "document_id": str(document.id),
+        "role_ids": [2, 3],
+    }
+
+
+def test_document_without_permissions_returns_empty_role_ids(
+    client,
+    mock_db,
+):
+    admin = make_user("Admin", 1)
+    document = make_document()
+
+    mock_db.scalar.side_effect = [admin, document]
+    mock_db.scalars.return_value.all.return_value = []
+
+    response = client.get(
+        f"/api/v1/documents/{document.id}/permissions",
+        headers=auth_headers(admin),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["role_ids"] == []
+
+
+def test_missing_document_permissions_returns_404(client, mock_db):
+    admin = make_user("Admin", 1)
+    mock_db.scalar.side_effect = [admin, None]
+
+    response = client.get(
+        f"/api/v1/documents/{uuid4()}/permissions",
+        headers=auth_headers(admin),
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == "Document not found"
+
+
+@pytest.mark.parametrize(
+    "role_name,role_id",
+    [
+        ("Employee", 2),
+        ("Viewer", 3),
+    ],
+)
+def test_non_admin_cannot_get_document_permissions(
+    client,
+    mock_db,
+    role_name,
+    role_id,
+):
+    user = make_user(role_name, role_id)
+
+    response = client.get(
+        f"/api/v1/documents/{uuid4()}/permissions",
+        headers=auth_headers(user),
+    )
+
+    assert response.status_code == 403
+
+
+def test_missing_token_cannot_get_document_permissions(client):
+    response = client.get(
+        f"/api/v1/documents/{uuid4()}/permissions"
+    )
+
+    assert response.status_code == 401

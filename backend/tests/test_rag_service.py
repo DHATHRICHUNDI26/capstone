@@ -1,3 +1,4 @@
+
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -110,7 +111,7 @@ def test_rag_query_returns_authorized_sources(monkeypatch):
             "distances": [[0.09]],
         }
 
-    def mock_generate_answer(question, context):
+    def mock_generate_answer(question, context, user_id=None):
         captured["question"] = question
         captured["context"] = context
         return "Employees receive 20 days of annual leave."
@@ -118,7 +119,7 @@ def test_rag_query_returns_authorized_sources(monkeypatch):
     monkeypatch.setattr(
         rag_service.ai_service,
         "generate_query_embedding",
-        lambda query: [0.1] * 768,
+        lambda query, user_id=None: [0.1] * 768,
     )
 
     monkeypatch.setattr(
@@ -200,14 +201,14 @@ def test_unauthorized_chunks_never_reach_gemini(monkeypatch):
             "distances": [[0.1, 0.2]],
         }
 
-    def mock_generate_answer(question, context):
+    def mock_generate_answer(question, context, user_id=None):
         captured["context"] = context
         return "Answer from authorized content."
 
     monkeypatch.setattr(
         rag_service.ai_service,
         "generate_query_embedding",
-        lambda query: [0.1] * 768,
+        lambda query, user_id=None: [0.1] * 768,
     )
 
     monkeypatch.setattr(
@@ -242,12 +243,12 @@ def test_no_accessible_documents_skips_embedding_and_gemini(monkeypatch):
     embedding_called = False
     answer_called = False
 
-    def mock_embedding(query):
+    def mock_embedding(query, user_id=None):
         nonlocal embedding_called
         embedding_called = True
         return [0.1] * 768
 
-    def mock_answer(question, context):
+    def mock_answer(question, context, user_id=None):
         nonlocal answer_called
         answer_called = True
         return "Unexpected answer."
@@ -283,7 +284,7 @@ def test_empty_vector_results_skip_gemini(monkeypatch):
 
     answer_called = False
 
-    def mock_answer(question, context):
+    def mock_answer(question, context, user_id=None):
         nonlocal answer_called
         answer_called = True
         return "Unexpected answer."
@@ -291,7 +292,7 @@ def test_empty_vector_results_skip_gemini(monkeypatch):
     monkeypatch.setattr(
         rag_service.ai_service,
         "generate_query_embedding",
-        lambda query: [0.1] * 768,
+        lambda query, user_id=None: [0.1] * 768,
     )
 
     monkeypatch.setattr(
