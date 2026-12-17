@@ -1,0 +1,202 @@
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f6f8;
+  color: #222;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+.login-container {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+.login-form {
+  width: 100%;
+  max-width: 380px;
+  padding: 30px;
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+.login-form h1 {
+  font-size: 23px;
+}
+.login-form label {
+  display: block;
+  margin-top: 18px;
+  margin-bottom: 6px;
+}
+.login-form input {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+.login-form button,
+.user-info button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 4px;
+  background: #2457a7;
+  color: white;
+}
+.login-form button {
+  width: 100%;
+  margin-top: 22px;
+}
+.login-form button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.error-message {
+  color: #c62828;
+}
+.app-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 24px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.app-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 14px 24px;
+  background: white;
+  border-bottom: 1px solid #ddd;
+}
+.app-nav a {
+  color: #2457a7;
+  text-decoration: none;
+}
+.app-nav a.active {
+  font-weight: bold;
+}
+.page-content {
+  padding: 24px;
+}
+@media (max-width: 600px) {
+  .app-header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+}
+/* Enterprise application layout */
+
+body {
+  background: #f4f6fb;
+  color: #26324b;
+}
+
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-header {
+  min-height: 76px;
+  padding: 16px 32px;
+  background: #172554;
+  color: #ffffff;
+  border-bottom: none;
+}
+
+.app-header h2 {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.user-info {
+  gap: 18px;
+  font-size: 13px;
+}
+
+.user-info button {
+  background: #ffffff;
+  color: #172554;
+  padding: 9px 18px;
+  border-radius: 6px;
+  font-weight: 600;
+  transition: background 0.2s;
+}
+
+.user-info button:hover {
+  background: #e8edff;
+}
+
+.app-nav {
+  min-height: 55px;
+  padding: 0 32px;
+  align-items: stretch;
+  gap: 30px;
+  background: #ffffff;
+  border-bottom: 1px solid #e4e8f0;
+}
+
+.app-nav a {
+  display: flex;
+  align-items: center;
+  color: #68748b;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s;
+}
+
+.app-nav a:hover {
+  color: #354fc1;
+}
+
+.app-nav a.active {
+  color: #354fc1;
+  font-weight: 600;
+  border-bottom-color: #5267d9;
+}
+
+.page-content {
+  max-width: 1500px;
+  margin: 0 auto;
+  padding: 30px 32px;
+}
+
+@media (max-width: 650px) {
+  .app-header {
+    padding: 16px 20px;
+  }
+
+  .app-nav {
+    padding: 0 20px;
+    gap: 20px;
+    overflow-x: auto;
+  }
+
+  .app-nav a {
+    white-space: nowrap;
+    min-height: 50px;
+  }
+
+  .page-content {
+    padding: 20px 15px;
+  }
+}

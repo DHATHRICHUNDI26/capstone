@@ -70,6 +70,7 @@ def run_workflow_agent(
             with observe(
                 name="workflow-tool-execution",
                 as_type="tool",
+                 model=settings.gemini_generation_model,
                 metadata={"tool_name": function_call.name},
             ) as observation:
                 try:

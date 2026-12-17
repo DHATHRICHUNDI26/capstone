@@ -19,10 +19,17 @@ def authenticated_employee(test_user):
 
 
 @pytest.fixture
-def pending_approval(authenticated_employee):
+def authenticated_admin(admin_user):
+    app.dependency_overrides[get_current_user] = lambda: admin_user
+    yield admin_user
+    app.dependency_overrides.pop(get_current_user, None)
+
+
+@pytest.fixture
+def pending_approval(test_user):
     return Approval(
         id=uuid4(),
-        proposed_by=authenticated_employee.id,
+        proposed_by=test_user.id,
         request_payload={
             "title": "Laptop not working",
             "description": "Laptop does not start.",
@@ -70,10 +77,10 @@ def test_employee_cannot_view_another_employees_approval(
     assert response.status_code == 403
 
 
-def test_employee_can_approve_own_proposal(
+def test_admin_can_approve_employee_proposal(
     client,
     mock_db,
-    authenticated_employee,
+    authenticated_admin,
     pending_approval,
 ):
     configure_approval_query(mock_db, pending_approval)
@@ -98,7 +105,7 @@ def test_employee_can_approve_own_proposal(
     data = response.json()
 
     assert data["status"] == "approved"
-    assert data["reviewed_by"] == str(authenticated_employee.id)
+    assert data["reviewed_by"] == str(authenticated_admin.id)
     assert data["support_request_id"] == str(support_request_id)
     assert data["decision_at"] is not None
 
@@ -118,7 +125,7 @@ def test_employee_can_approve_own_proposal(
     )
 
     assert support_request.status == "open"
-    assert support_request.created_by == authenticated_employee.id
+    assert support_request.created_by == pending_approval.proposed_by
     assert support_request.title == "Laptop not working"
 
     assert audit_log.action == "support_request.approved"
@@ -128,10 +135,10 @@ def test_employee_can_approve_own_proposal(
     mock_db.rollback.assert_not_called()
 
 
-def test_employee_can_reject_own_proposal(
+def test_admin_can_reject_employee_proposal(
     client,
     mock_db,
-    authenticated_employee,
+    authenticated_admin,
     pending_approval,
 ):
     configure_approval_query(mock_db, pending_approval)
@@ -151,7 +158,7 @@ def test_employee_can_reject_own_proposal(
     assert data["rejection_reason"] == (
         "The issue has already been resolved."
     )
-    assert data["reviewed_by"] == str(authenticated_employee.id)
+    assert data["reviewed_by"] == str(authenticated_admin.id)
     assert data["decision_at"] is not None
     assert data["support_request_id"] is None
 
@@ -184,7 +191,7 @@ def test_employee_can_reject_own_proposal(
 def test_empty_rejection_reason_returns_422(
     client,
     mock_db,
-    authenticated_employee,
+    authenticated_admin,
     pending_approval,
     reason,
 ):
@@ -198,10 +205,41 @@ def test_empty_rejection_reason_returns_422(
     mock_db.commit.assert_not_called()
 
 
-def test_already_decided_proposal_returns_409(
+def test_employee_cannot_approve_own_proposal(
     client,
     mock_db,
     authenticated_employee,
+    pending_approval,
+):
+    response = client.post(
+        f"/api/v1/approvals/{pending_approval.id}/approve"
+    )
+
+    assert response.status_code == 403
+    mock_db.scalars.assert_not_called()
+    mock_db.commit.assert_not_called()
+
+
+def test_employee_cannot_reject_own_proposal(
+    client,
+    mock_db,
+    authenticated_employee,
+    pending_approval,
+):
+    response = client.post(
+        f"/api/v1/approvals/{pending_approval.id}/reject",
+        json={"reason": "Not approved."},
+    )
+
+    assert response.status_code == 403
+    mock_db.scalars.assert_not_called()
+    mock_db.commit.assert_not_called()
+
+
+def test_already_decided_proposal_returns_409(
+    client,
+    mock_db,
+    authenticated_admin,
     pending_approval,
 ):
     pending_approval.status = "approved"
@@ -243,7 +281,7 @@ def test_viewer_cannot_approve_proposal(
 def test_approval_transaction_rolls_back_on_database_error(
     client,
     mock_db,
-    authenticated_employee,
+    authenticated_admin,
     pending_approval,
 ):
     configure_approval_query(mock_db, pending_approval)

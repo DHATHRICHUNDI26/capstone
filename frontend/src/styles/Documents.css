@@ -1,0 +1,254 @@
+.documents-page {
+  width: 100%;
+}
+
+.documents-heading {
+  margin-bottom: 25px;
+}
+
+.documents-heading h1 {
+  color: #18213b;
+  font-size: 27px;
+  margin: 0 0 8px;
+}
+
+.documents-heading p {
+  color: #758096;
+  font-size: 14px;
+  margin: 0;
+}
+
+.documents-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 190px;
+  padding: 20px;
+  margin-bottom: 24px;
+  background: white;
+  border: 1px solid #e5e9f1;
+  border-radius: 10px;
+}
+
+.documents-summary span {
+  color: #758096;
+  font-size: 12px;
+}
+
+.documents-summary strong {
+  color: #26324b;
+  font-size: 27px;
+}
+
+.documents-table-container {
+  width: 100%;
+  overflow-x: auto;
+  background: white;
+  border: 1px solid #e5e9f1;
+  border-radius: 12px;
+}
+
+.documents-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.documents-table th {
+  padding: 16px;
+  background: #f8f9fc;
+  color: #65718a;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.documents-table td {
+  padding: 17px 16px;
+  border-top: 1px solid #edf0f5;
+  color: #526078;
+  font-size: 13px;
+}
+
+.documents-table tbody tr:hover {
+  background: #fafbfe;
+}
+
+.documents-table td strong {
+  display: block;
+  color: #293650;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.document-filename {
+  display: block;
+  color: #929bad;
+  font-size: 11px;
+}
+
+.document-status {
+  display: inline-block;
+  padding: 6px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.document-status.completed,
+.document-status.processed,
+.document-status.success {
+  background: #e8f7ee;
+  color: #27834d;
+}
+
+.document-status.pending,
+.document-status.processing {
+  background: #fff5df;
+  color: #a66b13;
+}
+
+.document-status.failed {
+  background: #fff0f0;
+  color: #c43f3f;
+}
+
+.empty-documents {
+  text-align: center;
+  padding: 40px !important;
+  color: #929bad !important;
+}
+
+.documents-pagination {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 18px;
+  margin-top: 20px;
+  color: #758096;
+  font-size: 12px;
+}
+
+.documents-pagination button {
+  padding: 9px 16px;
+  border: 1px solid #dce2ed;
+  background: white;
+  color: #5267d9;
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.documents-pagination button:hover:not(:disabled) {
+  background: #eef0ff;
+}
+
+.documents-pagination button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 650px) {
+  .documents-summary {
+    width: 100%;
+  }
+
+  .documents-pagination {
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+}
+.document-upload-section {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 24px;
+}
+
+.document-upload-section h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+  color: #1f2937;
+}
+
+.document-upload-section p {
+  margin: 0 0 18px;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.document-upload-section form {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.document-upload-section input[type="file"] {
+  flex: 1;
+  min-width: 220px;
+  padding: 10px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #f9fafb;
+  color: #374151;
+}
+
+.document-upload-section button {
+  padding: 11px 20px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.document-upload-section button:hover:not(:disabled) {
+  background: #1d4ed8;
+}
+
+.document-upload-section button:disabled {
+  background: #9ca3af;
+  cursor: not-allowed;
+}
+
+.upload-success {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: #ecfdf5;
+  color: #047857;
+  font-size: 14px;
+}
+.document-title-link {
+  display: block;
+  color: #293650;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 5px;
+}
+
+.document-title-link:hover {
+  color: #5267d9;
+  text-decoration: underline;
+}
+.document-title-link {
+  display: block;
+  color: #293650;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 5px;
+}
+
+.document-title-link:hover {
+  color: #5267d9;
+  text-decoration: underline;
+}

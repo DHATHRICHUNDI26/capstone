@@ -1,3 +1,4 @@
+
 from datetime import datetime, timezone
 from uuid import UUID
 
@@ -7,7 +8,6 @@ from fastapi import (
     HTTPException,
     Query,
     Request,
-    status,
 )
 from sqlalchemy import func, select
 from sqlalchemy.exc import SQLAlchemyError
@@ -51,6 +51,8 @@ def list_approvals(
 
     filters = []
 
+    # Employees can view only their own proposals.
+    # Administrators can view all proposals.
     if current_user.role.name == "Employee":
         filters.append(
             Approval.proposed_by == current_user.id
@@ -97,6 +99,7 @@ def list_approvals(
             request_payload=approval.request_payload,
             status=approval.status,
             created_at=approval.created_at,
+            support_request_id=approval.support_request_id,
         )
         for approval in approvals
     ]
@@ -150,10 +153,11 @@ def get_pending_approval(
     db: Session,
     current_user: User,
 ):
-    if current_user.role.name != "Employee":
+    # Only administrators can make approval decisions.
+    if current_user.role.name != "Admin":
         raise HTTPException(
             status_code=403,
-            detail="Only the proposing employee can decide this proposal.",
+            detail="Only administrators can approve or reject proposals.",
         )
 
     approval = db.scalars(
@@ -166,12 +170,6 @@ def get_pending_approval(
         raise HTTPException(
             status_code=404,
             detail="Approval not found.",
-        )
-
-    if approval.proposed_by != current_user.id:
-        raise HTTPException(
-            status_code=403,
-            detail="You can only decide your own proposals.",
         )
 
     if approval.status != "pending":
@@ -204,13 +202,14 @@ def approve_proposal(
     try:
         payload = approval.request_payload
 
+        # The Employee remains the owner of the resulting ticket.
         support_request = SupportRequest(
             title=payload["title"],
             description=payload["description"],
             category=payload["category"],
             priority=payload["priority"],
             status="open",
-            created_by=current_user.id,
+            created_by=approval.proposed_by,
             created_at=now,
             updated_at=now,
         )
@@ -232,6 +231,7 @@ def approve_proposal(
             details={
                 "status": "approved",
                 "support_request_id": str(support_request.id),
+                "proposed_by": str(approval.proposed_by),
             },
             ip_address=(
                 request.client.host
@@ -277,6 +277,7 @@ def reject_proposal(
         approval.reviewed_by = current_user.id
         approval.decision_at = now
         approval.rejection_reason = payload.reason
+        approval.support_request_id = None
 
         audit_log = AuditLog(
             user_id=current_user.id,
@@ -286,6 +287,7 @@ def reject_proposal(
             details={
                 "status": "rejected",
                 "reason": payload.reason,
+                "proposed_by": str(approval.proposed_by),
             },
             ip_address=(
                 request.client.host

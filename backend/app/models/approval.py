@@ -98,38 +98,35 @@ class Approval(Base):
             "status IN ('pending', 'approved', 'rejected')",
             name="ck_approvals_status",
         ),
-        CheckConstraint(
-    """
-    (
-        status = 'pending'
-        AND reviewed_by IS NULL
-        AND decision_at IS NULL
-        AND rejection_reason IS NULL
-        AND support_request_id IS NULL
-    )
-    OR
-    (
-        status = 'approved'
-        AND reviewed_by IS NOT NULL
-        AND decision_at IS NOT NULL
-        AND rejection_reason IS NULL
-        AND support_request_id IS NOT NULL
-        AND reviewed_by = proposed_by
-    )
-    OR
-    (
-        status = 'rejected'
-        AND reviewed_by IS NOT NULL
-        AND decision_at IS NOT NULL
-        AND reviewed_by = proposed_by
-        AND rejection_reason IS NOT NULL
-        AND LENGTH(TRIM(rejection_reason)) > 0
-        AND support_request_id IS NULL
-        
-    )
-    """,
-    name="ck_approvals_state_consistency",
-    ),
+                CheckConstraint(
+            """
+            (
+                status = 'pending'
+                AND reviewed_by IS NULL
+                AND decision_at IS NULL
+                AND rejection_reason IS NULL
+                AND support_request_id IS NULL
+            )
+            OR
+            (
+                status = 'approved'
+                AND reviewed_by IS NOT NULL
+                AND decision_at IS NOT NULL
+                AND rejection_reason IS NULL
+                AND support_request_id IS NOT NULL
+            )
+            OR
+            (
+                status = 'rejected'
+                AND reviewed_by IS NOT NULL
+                AND decision_at IS NOT NULL
+                AND rejection_reason IS NOT NULL
+                AND LENGTH(TRIM(rejection_reason)) > 0
+                AND support_request_id IS NULL
+            )
+            """,
+            name="ck_approvals_state_consistency",
+        ),
         Index("ix_approvals_proposed_by", "proposed_by"),
         Index("ix_approvals_status", "status"),
     )

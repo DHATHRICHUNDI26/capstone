@@ -1,5 +1,7 @@
 ﻿from contextlib import asynccontextmanager
+
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
 from fastapi.exceptions import RequestValidationError
 from app.api.v1.endpoints.auth import router as auth_router
@@ -12,6 +14,7 @@ from app.core.config import settings
 from app.core.observability import flush_langfuse
 from app.api.v1.endpoints import health
 from app.api.v1.endpoints import admin
+
 from app.core.exception_handlers import (
     http_exception_handler,
     validation_exception_handler,
@@ -30,6 +33,13 @@ app = FastAPI(
     debug=settings.debug,
     version="1.0.0",
     lifespan=lifespan,
+)
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=False,
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 app.add_exception_handler(
     StarletteHTTPException,

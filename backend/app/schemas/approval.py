@@ -18,7 +18,7 @@ class ApprovalListItem(BaseModel):
     request_payload: dict[str, Any]
     status: str
     created_at: datetime
-
+    support_request_id: UUID | None
 
 class ApprovalListResponse(BaseModel):
     items: list[ApprovalListItem]

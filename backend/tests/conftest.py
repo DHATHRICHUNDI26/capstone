@@ -26,7 +26,17 @@ def test_user():
         role=SimpleNamespace(name="Employee"),
         last_login_at=None,
     )
-
+@pytest.fixture
+def admin_user():
+    return SimpleNamespace(
+        id=uuid4(),
+        full_name="Test Admin",
+        email="admin@example.com",
+        password_hash=get_password_hash("TestPassword123!"),
+        is_active=True,
+        role=SimpleNamespace(name="Admin"),
+        last_login_at=None,
+    )
 
 @pytest.fixture
 def client(mock_db):
