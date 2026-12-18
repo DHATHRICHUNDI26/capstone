@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-const API_URL = "http://localhost:8001/api/v1";
+const API_URL = "**/api/v1";
 
 const adminUser = {
   id: "admin-001",
