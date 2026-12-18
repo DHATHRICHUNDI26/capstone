@@ -1,4 +1,5 @@
 ﻿name: CI
+
 on:
   push:
     branches:
@@ -6,27 +7,34 @@ on:
   pull_request:
     branches:
       - main
+
 permissions:
   contents: read
+
 jobs:
   backend:
     name: Backend Tests
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Install Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+
       - name: Install uv
         uses: astral-sh/setup-uv@v5
         with:
           enable-cache: true
           cache-dependency-glob: backend/uv.lock
+
       - name: Install backend dependencies
         working-directory: backend
         run: uv sync --frozen
+
       - name: Run backend tests
         working-directory: backend
         env:
@@ -37,24 +45,38 @@ jobs:
           DB_PASSWORD: "test_password"
           JWT_SECRET_KEY: "ci-test-secret-key-not-for-production-use-123456789"
         run: uv run pytest
+
   frontend:
     name: Frontend Checks
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+
       - name: Install Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
+
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
+
       - name: Run ESLint
         working-directory: frontend
         run: npm run lint
+
       - name: Build frontend
         working-directory: frontend
         run: npm run build
+
+      - name: Install Playwright browsers
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: frontend
+        run: npx playwright test --workers=1

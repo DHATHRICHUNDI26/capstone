@@ -1,10 +1,39 @@
-import { useState } from "react";
-import { apiRequest, setAccessToken } from "../services/api";
+
+import { useEffect, useState } from "react";
+import {
+  apiRequest,
+  getAccessToken,
+  setAccessToken,
+} from "../services/api";
 import { AuthContext } from "./authContext";
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(true);
+
+  // Restore and validate the existing session on application startup.
+  useEffect(() => {
+    async function restoreSession() {
+      const token = getAccessToken();
+
+      if (!token) {
+        setLoading(false);
+        return;
+      }
+
+      try {
+        const currentUser = await apiRequest("/auth/me");
+        setUser(currentUser);
+      } catch {
+        setAccessToken(null);
+        setUser(null);
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    restoreSession();
+  }, []);
 
   async function login(email, password) {
     setLoading(true);

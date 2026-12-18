@@ -10,6 +10,8 @@ import SupportAssistant from "./pages/SupportAssistant";
 import Approvals from "./pages/Approvals";
 import UserManagement from "./pages/UserManagement";
 import AdminDashboard from "./pages/AdminDashboard";
+import AdminLogs from "./pages/AdminLogs";
+
 function Unauthorized() {
   return (
     <div>
@@ -18,6 +20,7 @@ function Unauthorized() {
     </div>
   );
 }
+
 export default function App() {
   return (
     <BrowserRouter>
@@ -25,6 +28,7 @@ export default function App() {
         <Routes>
           <Route path="/login" element={<Login />} />
           <Route path="/unauthorized" element={<Unauthorized />} />
+
           <Route element={<ProtectedRoute />}>
             <Route element={<Layout />}>
               <Route path="/" element={<KnowledgeAssistant />} />
@@ -33,6 +37,7 @@ export default function App() {
                 path="/documents/:documentId"
                 element={<DocumentDetails />}
               />
+
               <Route
                 element={
                   <ProtectedRoute allowedRoles={["admin", "employee"]} />
@@ -40,14 +45,14 @@ export default function App() {
               >
                 <Route path="/approvals" element={<Approvals />} />
               </Route>
+
               <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
                 <Route path="/users" element={<UserManagement />} />
+                <Route path="/admin" element={<AdminDashboard />} />
+                <Route path="/admin/logs" element={<AdminLogs />} />
               </Route>
-              <Route element={<ProtectedRoute allowedRoles={["admin"]} />}>
-  <Route path="/users" element={<UserManagement />} />
-  <Route path="/admin" element={<AdminDashboard />} />
-</Route>
             </Route>
+
             <Route
               path="/support"
               element={<ProtectedRoute allowedRoles={["employee"]} />}
@@ -55,6 +60,7 @@ export default function App() {
               <Route index element={<SupportAssistant />} />
             </Route>
           </Route>
+
           <Route path="*" element={<Unauthorized />} />
         </Routes>
       </AuthProvider>

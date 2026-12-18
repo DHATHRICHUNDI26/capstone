@@ -14,6 +14,7 @@ export default function Layout() {
     { path: "/approvals", label: "Approvals", roles: ["admin", "employee"] },
     { path: "/users", label: "User Management", roles: ["admin"] },
     { path: "/admin", label: "Admin Dashboard", roles: ["admin"] },
+    { path: "/admin/logs", label: "Admin Logs", roles: ["admin"] },
   ];
   const role = user.role.toLowerCase();
   return (
