@@ -1,0 +1,37 @@
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+credentials/
+# Python virtual environments
+.venv/
+venv/
+env/
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+# Coverage and test artifacts
+.coverage
+.coverage.*
+htmlcov/
+# Persistent local data
+chroma_db/
+chroma_test/
+uploads/
+upload_test_files/
+# Logs
+*.log
+logs/
+# IDE
+.vscode/
+.idea/
+# OS files
+.DS_Store
+Thumbs.db
+Desktop.ini
