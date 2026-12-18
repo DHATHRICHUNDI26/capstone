@@ -2,8 +2,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.shared.ai_service import ai_service
 from app.core.config import settings
+from app.shared.ai_service import ai_service
 
 
 def test_generate_answer_success(monkeypatch):

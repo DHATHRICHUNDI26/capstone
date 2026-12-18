@@ -1,14 +1,15 @@
-﻿from fastapi.exceptions import RequestValidationError
-from starlette.exceptions import HTTPException as StarletteHTTPException
-from fastapi import FastAPI, HTTPException
+﻿from fastapi import FastAPI, HTTPException
+from fastapi.exceptions import RequestValidationError
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
+from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.exception_handlers import (
     http_exception_handler,
-    validation_exception_handler,
     unexpected_exception_handler,
+    validation_exception_handler,
 )
+
 exception_app = FastAPI()
 exception_app.add_exception_handler(HTTPException, http_exception_handler)
 exception_app.add_exception_handler(

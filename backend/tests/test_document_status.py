@@ -1,14 +1,15 @@
-﻿from datetime import datetime, timezone
+﻿from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
+
 import pytest
 from fastapi import HTTPException
+
 from app.api.v1.endpoints.documents import (
     get_document_processing_status,
 )
-from app.models.document import Document
-from app.models.document_processing_log import DocumentProcessingLog
-from app.models.document_role_permissions import DocumentRolePermission
+
+
 class FakeQuery:
     def __init__(self, model):
         self.model = model
@@ -35,8 +36,8 @@ def processing_attempt():
     return SimpleNamespace(
         attempt_number=1,
         status="completed",
-        started_at=datetime.now(timezone.utc),
-        completed_at=datetime.now(timezone.utc),
+        started_at=datetime.now(UTC),
+        completed_at=datetime.now(UTC),
         error_message=None,
     )
 def make_user(role_name, role_id=2):

@@ -4,14 +4,14 @@ Revision ID: fd7636b1c8e9
 Revises: fc7a23df308a
 """
 
-from typing import Sequence, Union
+from collections.abc import Sequence
 
 from alembic import op
 
 revision: str = "fd7636b1c8e9"
-down_revision: Union[str, Sequence[str], None] = "fc7a23df308a"
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = "fc7a23df308a"
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

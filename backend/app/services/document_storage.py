@@ -2,11 +2,10 @@ import hashlib
 import os
 import tempfile
 from pathlib import Path
-from uuid import uuid4
 from typing import BinaryIO
+from uuid import uuid4
 
 from app.core.config import settings
-
 
 MAX_UPLOAD_SIZE = 10 * 1024 * 1024
 CHUNK_SIZE = 1024 * 1024

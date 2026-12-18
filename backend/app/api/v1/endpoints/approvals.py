@@ -1,5 +1,5 @@
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
 
 from fastapi import (
@@ -197,7 +197,7 @@ def approve_proposal(
         current_user,
     )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     try:
         payload = approval.request_payload
@@ -270,7 +270,7 @@ def reject_proposal(
         current_user,
     )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
 
     try:
         approval.status = "rejected"

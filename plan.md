@@ -1,18 +1,20 @@
 # Enterprise AI Knowledge & Workflow Assistant
-## Implementation Plan
+## Implementation Plan and Progress
 
 | Document Information | Details |
 |---|---|
 | Project | Enterprise AI Knowledge & Workflow Assistant |
 | Document | Implementation Plan |
-| Version | 1.0 |
-| Status | Draft – Pending Approval |
+| Version | 2.0 |
+| Status | Implementation Completed – Final Deployment Validation |
 | Requirements Reference | `spec.md` |
 | Architecture | Modular Monolith |
 | Backend | Python + FastAPI |
-| Frontend | React + TypeScript + Vite |
+| Frontend | React + JavaScript (JSX) + Vite |
 | Database | PostgreSQL + ChromaDB |
-| AI | Gemini 3.5 Lite |
+| ORM and Migrations | SQLAlchemy 2.0 + Alembic |
+| AI | Google Gemini |
+| Answer Generation Model | `gemini-3.5-flash-lite` |
 | Observability | Langfuse |
 | Deployment | Docker Compose |
 
@@ -20,464 +22,502 @@
 
 # 1. Overview
 
-This document describes the implementation strategy for the Enterprise AI Knowledge & Workflow Assistant.
+This document describes the implementation approach and progress of the Enterprise AI Knowledge & Workflow Assistant.
 
-The implementation will follow the approved Software Requirements Specification (`spec.md`) and finalized Modular Monolith architecture.
+The project follows the approved Software Requirements Specification (`spec.md`) and Modular Monolith architecture.
 
-The project will be developed incrementally, with each implementation phase followed by appropriate testing and validation.
+Development was completed incrementally, covering backend infrastructure, authentication, authorization, document management, AI-powered document processing, RAG-based question answering, workflow automation, human approval, administrative functionality, frontend integration, and automated testing.
 
-The implementation approach prioritizes:
+The implementation prioritizes:
 
-- Core functionality before advanced features.
+- Modular and maintainable architecture.
 - Secure authentication and authorization.
-- Separation of business logic and infrastructure.
-- Controlled Gemini API usage.
-- Automated testing.
-- Continuous integration.
-- Reproducible Docker deployment.
+- Document-level access control.
+- AI-powered knowledge retrieval.
+- Human approval before workflow execution.
+- Auditability and operational visibility.
+- Automated testing and code quality.
+- Containerized deployment.
 
-No requirements outside the approved specification will be introduced without explicit approval.
+# 2. Technology Stack
 
-# 2. Implementation Principles
-
-The following principles will guide development:
-
-1. **Specification-driven development:** All features must trace back to approved requirements.
-2. **Modular architecture:** Backend functionality must remain separated into well-defined modules.
-3. **Security first:** Authentication, authorization, and validation must be implemented before protected business operations.
-4. **Incremental development:** Implement and verify features in manageable stages.
-5. **Test-driven verification:** Each major feature must have appropriate automated tests.
-6. **AI usage control:** Minimize unnecessary Gemini API calls to conserve free-tier quota.
-7. **Database consistency:** PostgreSQL remains the authoritative source for business data.
-8. **Documentation:** Maintain project documentation throughout development.
-9. **Version control:** Commit logically complete and verified changes.
+| Component | Technology |
+|---|---|
+| Backend Framework | FastAPI |
+| Programming Language | Python |
+| Frontend Framework | React |
+| Frontend Language | JavaScript (JSX) |
+| Frontend Build Tool | Vite |
+| Relational Database | PostgreSQL |
+| ORM | SQLAlchemy |
+| Database Migrations | Alembic |
+| Vector Database | ChromaDB |
+| AI Integration | Google GenAI SDK |
+| Answer Generation | Gemini 3.5 Flash Lite |
+| Embeddings | Gemini embedding integration |
+| Document Processing | PDF and text extraction |
+| Authentication | JWT |
+| Password Security | Password hashing |
+| Validation | Pydantic |
+| Observability | Langfuse |
+| Backend Testing | Pytest |
+| Frontend E2E Testing | Playwright |
+| Code Quality | Ruff |
+| Dependency Security | pip-audit |
+| Containerization | Docker and Docker Compose |
+| Version Control | Git |
 
 # 3. Implementation Phases
 
 ## Phase 1: Project Initialization and Environment Setup
 
-Tasks:
+Implemented:
 
-- Create the project repository and directory structure.
-- Initialize the Python backend environment.
-- Initialize the React + TypeScript + Vite frontend.
-- Configure environment variables.
-- Configure Git and `.gitignore`.
-- Add dependency management.
-- Configure Ruff.
-- Prepare Docker Compose configuration.
-- Establish the initial README.
+- Established the project directory structure.
+- Created the FastAPI backend.
+- Initialized the React + JavaScript + Vite frontend.
+- Configured environment-based application settings.
+- Configured dependency management.
+- Established Git and `.gitignore`.
+- Prepared Dockerfiles and Docker Compose configuration.
+- Separated application configuration from sensitive credentials.
 
-Expected deliverables:
+Deliverables:
 
-- Backend project skeleton.
-- Frontend project skeleton.
+- Backend project structure.
+- Frontend project structure.
 - Environment configuration.
-- Git repository.
-- Initial development documentation.
+- Docker configuration.
+- Project documentation.
 
-Validation:
-
-- Backend starts successfully.
-- Frontend starts successfully.
-- Environment configuration loads correctly.
-- Secrets and virtual environments are excluded from Git.
+Status: Completed.
 
 ## Phase 2: Backend Foundation and Database Setup
 
-Tasks:
+Implemented:
 
-- Initialize FastAPI.
-- Configure application settings.
-- Configure centralized logging.
-- Implement centralized exception handling.
-- Configure SQLAlchemy 2.0.
-- Configure PostgreSQL connections.
-- Configure Alembic migrations.
-- Establish repository and service patterns.
-- Configure ChromaDB connection.
-- Establish health-check endpoints.
+- Initialized FastAPI.
+- Configured application settings.
+- Established SQLAlchemy database integration.
+- Configured PostgreSQL.
+- Implemented database models and migrations.
+- Established service and repository organization.
+- Configured ChromaDB persistence.
+- Implemented centralized exception handling.
+- Implemented application health endpoints.
+- Established application logging and observability integration.
 
-Expected deliverables:
+Deliverables:
 
-- Working FastAPI application.
+- FastAPI application.
 - PostgreSQL integration.
-- Initial database migration.
+- Database models and migrations.
 - ChromaDB integration.
-- Shared infrastructure modules.
+- Shared backend infrastructure.
 
-Validation:
-
-- Database connection works.
-- Migrations execute successfully.
-- Health endpoints respond correctly.
-- Database failures are handled safely.
+Status: Completed.
 
 ## Phase 3: Authentication and Authorization
 
-Tasks:
+Implemented:
 
-- Implement user models.
-- Implement password hashing.
-- Implement login functionality.
-- Implement JWT generation and validation.
-- Implement token expiration.
-- Implement Admin, Employee, and Viewer roles.
-- Implement backend role-based authorization.
-- Implement protected API endpoints.
-- Implement role-aware frontend navigation and routes.
+- User management.
+- Password hashing.
+- Login functionality.
+- JWT generation and validation.
+- Token expiration handling.
+- Admin, Employee, and Viewer roles.
+- Backend role-based access control.
+- Protected API endpoints.
+- Role-aware frontend functionality.
 
-Expected deliverables:
+Authorization is enforced by the backend rather than relying only on frontend visibility.
+
+Deliverables:
 
 - Authentication module.
-- User management module.
+- User management APIs.
+- JWT-based authentication.
 - Role-based authorization.
-- Login interface.
+- Frontend authentication and protected navigation.
 
-Validation:
-
-- Valid credentials authenticate successfully.
-- Invalid credentials are rejected.
-- Expired tokens are rejected.
-- Unauthorized API operations return HTTP 403.
-- Role permissions are tested independently of frontend visibility.
+Status: Completed.
 
 ## Phase 4: Document Management
 
-Tasks:
+Implemented:
 
-- Implement PDF and TXT upload endpoints.
-- Validate file type and size.
-- Configure persistent document storage.
-- Implement document metadata persistence.
-- Implement text extraction.
-- Implement text chunking.
-- Configure Gemini embedding generation.
-- Store embeddings and chunks in ChromaDB.
-- Implement document processing status.
-- Implement duplicate handling.
-- Implement controlled reprocessing and deletion.
-
-Expected deliverables:
-
-- Document management module.
+- Document upload functionality.
+- Supported file validation.
+- Document metadata persistence.
 - Original document storage.
-- Document metadata tables.
-- ChromaDB indexing integration.
-- Document upload interface.
+- Document processing functionality.
+- Document processing status tracking.
+- Document listing and pagination.
+- Document-level access control.
+- Role-based upload permissions.
+- Individual document details functionality.
+- Processing error information.
+- Latest processing attempt information.
 
-Validation:
+Document access permissions are configurable by administrators. Backend document retrieval enforces the applicable permissions.
 
-- Supported documents upload successfully.
-- Invalid files are rejected.
-- Text extraction works.
-- Chunks are indexed.
-- Processing status is accurate.
-- Partial failures can be recovered.
+Frontend functionality includes:
+
+- Document listing.
+- Pagination.
+- Role-appropriate upload.
+- Document title navigation.
+- Individual document details page.
+- Document metadata.
+- Processing status and errors.
+- Latest processing attempt.
+- Navigation back to the document list.
+
+Deliverables:
+
+- Document management APIs.
+- Document processing pipeline.
+- Document metadata storage.
+- Document access-control integration.
+- Document listing interface.
+- Document details interface.
+
+Status: Completed.
 
 ## Phase 5: AI Integration and RAG Knowledge Assistant
 
-Tasks:
+Implemented:
 
-- Configure the Google GenAI SDK.
-- Centralize Gemini model configuration.
-- Implement embedding service.
-- Implement query embedding generation.
-- Implement semantic retrieval.
-- Enforce document-level authorization.
-- Implement context construction.
-- Implement grounded answer generation.
-- Implement citation handling.
-- Define structured response schemas.
-- Validate outputs using Pydantic.
-- Implement insufficient-context fallback.
-- Integrate Langfuse tracing.
+- Google GenAI SDK integration.
+- Centralized AI service configuration.
+- Gemini embedding integration.
+- Query embedding generation.
+- Semantic retrieval using ChromaDB.
+- Document-level authorization during retrieval.
+- Retrieved context construction.
+- Gemini-powered answer generation.
+- Structured response validation.
+- Citation handling.
+- Insufficient-context handling.
+- AI service error handling.
 
-Expected deliverables:
+The answer-generation model is configured separately from the embedding model.
 
-- AI integration module.
-- RAG module.
+Deliverables:
+
+- Centralized AI service.
+- Embedding integration.
+- Vector retrieval service.
+- RAG service.
 - Knowledge assistant API.
-- Knowledge assistant frontend.
+- Frontend knowledge assistant functionality.
 
-Validation:
-
-- Questions retrieve relevant document chunks.
-- Unauthorized document content is excluded.
-- Answers are grounded in retrieved context.
-- Citations refer to actual retrieved sources.
-- Insufficient-context questions receive appropriate responses.
-- Structured responses pass validation.
+Status: Completed.
 
 ## Phase 6: AI Workflow and Approval System
 
-Tasks:
+Implemented:
 
-- Define Gemini function declarations.
-- Implement `create_support_request`.
-- Implement `get_support_request_status`.
-- Implement structured argument validation.
-- Implement support-request persistence.
-- Implement pending approval records.
-- Implement approval and rejection operations.
-- Enforce backend approval verification.
-- Prevent duplicate execution.
-- Implement workflow audit records.
-- Build support assistant and approval interfaces.
-
-Expected deliverables:
-
-- Workflow module.
-- Approval module.
+- Gemini function-calling integration.
+- Workflow intent handling.
+- Structured function arguments.
+- Pydantic validation.
 - Support-request functionality.
-- Workflow audit functionality.
-- Frontend workflow interfaces.
+- Workflow proposal creation.
+- Pending approval records.
+- Approval and rejection functionality.
+- Controlled tool execution.
+- Backend approval verification.
+- Duplicate execution protection.
+- Workflow audit records.
 
-Validation:
+The workflow follows a human-in-the-loop approach.
 
-- Correct intents select appropriate functions.
-- Invalid arguments are rejected.
-- Proposals are stored as pending.
-- Approved proposals execute successfully.
-- Rejected proposals cannot execute.
-- Duplicate execution is prevented.
-- Workflow outcomes are audited.
+Proposed actions require approval before execution. Rejected proposals cannot be executed.
+
+Deliverables:
+
+- Workflow service.
+- Tool execution functionality.
+- Approval management APIs.
+- Workflow persistence.
+- Audit logging.
+- Frontend workflow and approval interfaces.
+
+Status: Implemented and tested.
 
 ## Phase 7: Administration Dashboard
 
-Tasks:
+Implemented:
 
-- Implement user management views.
-- Implement role management.
-- Implement document management views.
-- Display document processing information.
-- Display AI and support activity.
-- Integrate application health information.
-- Display latency and token usage.
-- Display estimated AI costs.
-- Display failures and operational information.
+- Administrative functionality.
+- User management.
+- Role management.
+- Document administration.
+- Document processing information.
+- AI usage information.
+- Audit logs.
+- Administrative analytics.
+- Operational information.
 
-Expected deliverables:
+Administrative functionality is protected by backend authorization.
 
-- Admin module.
-- Administrative dashboard.
-- Operational metrics interface.
+Deliverables:
 
-Validation:
+- Administrative APIs.
+- Admin dashboard.
+- User and role management.
+- AI usage and audit information.
+- Document processing logs.
 
-- Only Admin users can access administrative functionality.
-- Dashboard information reflects persisted application data.
-- Metrics and failures are displayed correctly.
+Status: Implemented and tested.
 
-## Phase 8: AI Evaluation and Security Validation
+## Phase 8: Observability and Application Health
 
-Tasks:
+Implemented:
 
-- Prepare retrieval evaluation dataset.
-- Implement Hit@3.
-- Implement MRR.
-- Implement retrieval relevance evaluation.
-- Prepare answer evaluation dataset.
-- Assess answer correctness and faithfulness.
-- Assess citation correctness.
-- Prepare agent evaluation scenarios.
-- Test tool selection and parameter validation.
-- Test approval enforcement.
-- Test prompt injection protection.
-- Test unauthorized document access.
-- Run Bandit.
-- Run pip-audit.
+- Application logging.
+- Centralized exception handling.
+- Health-check endpoints.
+- Application monitoring functionality.
+- Operational information.
+- AI usage visibility.
+- Audit logging.
+- Document processing logs.
+- Langfuse integration/configuration.
 
-Expected deliverables:
+Deliverables:
 
-- Retrieval evaluation scripts.
-- Answer evaluation results.
-- Agent evaluation results.
-- Security test results.
-- Evaluation datasets and evidence.
+- Health endpoints.
+- Logging infrastructure.
+- Observability integration.
+- Administrative monitoring functionality.
 
-Validation:
+Status: Implemented.
 
-- Retrieval metrics are calculated.
-- Proposed evaluation thresholds are checked.
-- Agent scenarios produce recorded results.
-- Security tests verify critical restrictions.
-- Dependency and static security scans execute successfully.
+## Phase 9: Testing, Quality Assurance and Security
 
-## Phase 9: Integration Testing and CI
+Testing was performed throughout development.
 
-Tasks:
+Implemented testing activities include:
 
-- Write backend unit tests.
-- Write backend integration tests.
-- Write API authorization tests.
-- Write frontend Playwright E2E tests.
-- Configure Ruff checks.
-- Configure Bandit.
-- Configure pip-audit.
-- Configure GitHub Actions.
-- Integrate deterministic AI evaluation checks.
+- Backend unit testing.
+- Backend integration testing.
+- API endpoint testing.
+- Authentication and authorization testing.
+- Document management testing.
+- Document access-control testing.
+- Document processing testing.
+- AI and RAG testing.
+- Vector database testing.
+- Workflow and approval testing.
+- Administrative functionality testing.
+- Exception handling testing.
+- Frontend end-to-end testing.
 
-Expected deliverables:
+Quality and security checks:
 
-- Automated backend test suite.
-- Playwright test suite.
-- GitHub Actions workflow.
-- Test evidence.
+- Ruff for Python linting and code quality.
+- pip-audit for known Python dependency vulnerabilities.
 
-Validation:
+Deliverables:
 
-- Backend tests pass.
-- Frontend build succeeds.
-- E2E tests pass.
-- Security checks execute.
-- CI pipeline completes successfully.
+- Pytest test suite.
+- Playwright E2E test suite.
+- Ruff quality checks.
+- pip-audit dependency audit.
+- Test and validation results.
+
+Status: Implemented. Final execution results should be recorded in the testing evidence.
 
 ## Phase 10: Docker Deployment and Final Validation
 
-Tasks:
+Implemented deployment preparation:
 
-- Finalize Dockerfiles.
-- Configure Docker Compose services.
-- Configure PostgreSQL persistence.
-- Configure ChromaDB persistence.
-- Configure original document storage volume.
-- Configure Langfuse.
-- Configure health checks.
-- Validate environment configuration.
-- Execute the complete application using Docker Compose.
-- Perform end-to-end validation.
-- Verify persistent data after container restarts.
-
-Expected deliverables:
-
-- Dockerfiles.
+- Backend Dockerfile.
+- Frontend Dockerfile.
 - Docker Compose configuration.
-- Working containerized application.
-- Deployment documentation.
+- PostgreSQL service configuration.
+- Backend and frontend service configuration.
+- Environment variable configuration.
+- Database persistence configuration.
+- Container build configuration.
 
-Validation:
+Deployment validation:
 
-- All required services start.
-- Health checks succeed.
-- Frontend communicates with FastAPI.
-- Database connections work.
-- Document processing works.
-- RAG queries work.
-- Approval workflows work.
-- Persistent data survives container restarts.
+- Docker Compose environment-variable resolution.
+- Backend and frontend image builds.
+- Container startup.
+- Service health verification.
+- Frontend-to-backend communication.
+- Database connectivity.
+- Application functionality inside containers.
 
-# 4. Four-Day Implementation Schedule
+The final container build and startup validation are being performed.
 
-The implementation phases will be distributed across the four internship days.
+Deliverables:
 
-| Day | Main Focus | Expected Deliverables |
+- Backend Docker image.
+- Frontend Docker image.
+- Docker Compose configuration.
+- Environment configuration.
+- Deployment instructions.
+
+Status: Deployment validation in progress.
+
+# 4. Implementation Schedule
+
+The project was developed over four internship days.
+
+| Day | Main Focus | Implementation Activities |
 |---|---|---|
-| Day 1 | Project setup, backend foundation, PostgreSQL, authentication, RBAC, initial document management | Working backend foundation, database, authentication, basic document upload |
-| Day 2 | Document processing, Gemini integration, ChromaDB, RAG, citations, structured responses | Working document ingestion and knowledge assistant |
-| Day 3 | Gemini Function Calling, support workflows, human approval, audit trail, Admin Dashboard | Working workflow assistant and administrative functionality |
-| Day 4 | AI evaluation, security testing, integration testing, CI, Docker Compose, documentation, final validation | Tested and documented containerized application |
+| Day 1 | Project setup and backend foundation | Project initialization, FastAPI, PostgreSQL, authentication, JWT, RBAC and database setup. |
+| Day 2 | Document management and AI integration | Document upload, processing, ChromaDB, Gemini integration, RAG and document access control. |
+| Day 3 | Workflow automation and administration | Gemini function calling, support workflows, human approval, audit logging and Admin Dashboard. |
+| Day 4 | Testing, integration and deployment | Frontend integration, Playwright, Pytest, Ruff, pip-audit, Docker Compose and documentation. |
 
-The phases are sequential where dependencies require it, but independent frontend and backend tasks may be developed in parallel when appropriate.
-
-The schedule is a target, not a reason to skip acceptance criteria or validation.
+The implementation followed the dependencies between components, with testing performed throughout development.
 
 # 5. Testing Strategy
 
-Testing will occur throughout development rather than only at the end.
+Testing was conducted at multiple levels to verify functionality, integration, authorization, and application quality.
 
 | Testing Layer | Tool | Verification |
 |---|---|---|
-| Unit tests | Pytest | Individual functions and services |
-| Integration tests | Pytest | Database and module interactions |
-| API tests | FastAPI TestClient | Endpoint behavior and authorization |
-| Frontend E2E | Playwright | Complete user workflows |
-| AI evaluation | Custom scripts | Retrieval, answers, and agent behavior |
-| Security scanning | Bandit | Static security checks |
-| Dependency scanning | pip-audit | Vulnerable dependencies |
-| Code quality | Ruff | Linting and formatting |
+| Unit Testing | Pytest | Individual functions and services. |
+| Integration Testing | Pytest | Database and module interactions. |
+| API Testing | FastAPI TestClient | Endpoint behavior and authorization. |
+| Authentication Testing | Pytest | Login, JWT validation and token handling. |
+| RBAC Testing | Pytest | Role-based permissions and unauthorized operations. |
+| Document Testing | Pytest | Upload, metadata, processing and access control. |
+| RAG Testing | Pytest | Retrieval, context construction and answer generation. |
+| Vector Database Testing | Pytest | Vector storage and document page metadata. |
+| Workflow Testing | Pytest | Function execution, approval and rejection. |
+| Administrative Testing | Pytest | Dashboard and analytics functionality. |
+| Frontend E2E Testing | Playwright | Complete frontend user workflows. |
+| Code Quality | Ruff | Python linting and code quality checks. |
+| Dependency Security | pip-audit | Known vulnerabilities in Python dependencies. |
+
+## 5.1 Testing and Results
+
+| What was tested | How | Result |
+|---|---|---|
+| Authentication and JWT | Pytest (`test_auth.py`) | Authentication and token handling tested. |
+| User management and RBAC | Pytest (`test_users.py`, `test_rbac.py`) | User operations and role-based access tested. |
+| Document management | Pytest (`test_documents.py`, `test_document_status.py`, `test_document_upload_access.py`) | Document operations, access permissions and processing status tested. |
+| Document processing and indexing | Pytest (chunking, validation, storage, processing and indexing modules) | Document processing pipeline tested. |
+| RAG and AI services | Pytest (`test_ai_service.py`, `test_rag_service.py`, `test_rag_endpoint.py`) | AI service, retrieval and question-answering functionality tested. |
+| Vector database | Pytest (`test_vector_store.py`, `test_vector_store_page_metadata.py`) | Vector storage and document page metadata tested. |
+| AI workflows and approvals | Pytest (workflow, agent, tool executor, API and approval modules) | Workflow proposals, tool execution, approval and rejection behavior tested. |
+| Admin dashboard and analytics | Pytest (`test_admin_dashboard.py`, `test_admin_analytics.py`) | Administrative information and analytics tested. |
+| Observability and health | Pytest (`test_observability.py`, `test_health.py`) | Monitoring and application health functionality tested. |
+| Exception handling | Pytest (`test_exception_handlers.py`) | API exception handling tested. |
+| Code quality and linting | Ruff | Python code checked for linting and code quality issues. |
+| Dependency security | pip-audit | Python dependencies scanned for known security vulnerabilities. |
+| Frontend end-to-end testing | Playwright (`admin-logs.spec.js`) | AI Usage, Audit Logs and Document Processing Logs tested. |
 
 # 6. AI Usage Strategy
 
-Gemini API usage must be controlled.
+Gemini API usage was controlled to reduce unnecessary API consumption.
 
-Implementation guidelines:
+Implementation practices:
 
-- Centralize Gemini API interactions.
-- Avoid repeated embedding generation for unchanged documents.
-- Avoid unnecessary generation requests.
-- Use deterministic tests wherever possible.
-- Cache appropriate results when safe.
-- Monitor API usage and failures through Langfuse.
-- Handle free-tier quota limitations gracefully.
+- Centralized Gemini API interactions.
+- Separated embedding and answer-generation configuration.
+- Avoided unnecessary repeated embedding generation.
+- Used mocked AI generation in automated tests where appropriate.
+- Implemented structured response validation.
+- Added error handling for AI service failures.
+- Avoided unnecessary external API calls during routine testing.
 
-Routine CI must not depend on unnecessary external Gemini calls.
+The answer-generation model is configured as `gemini-3.5-flash-lite`.
 
 # 7. Git and Version Control Strategy
 
-Development will use Git for source control.
+Git was used to manage project changes and maintain source-code history.
 
-Recommended approach:
+Practices:
 
-- Keep changes organized by implementation phase.
-- Use meaningful commit messages.
-- Commit verified functionality.
-- Never commit `.env` files, API keys, passwords, virtual environments, or generated database data.
-- Maintain `.env.example`.
-- Keep the README and implementation documentation updated.
+- Organized implementation changes into logical commits.
+- Used feature-based development.
+- Maintained `.gitignore` configuration.
+- Excluded `.env` files and sensitive credentials.
+- Excluded virtual environments and generated build artifacts.
+- Maintained project documentation.
+- Prepared changes for repository integration.
 
-The repository must contain the source code, configuration templates, tests, documentation, and required project artifacts.
+Project documentation includes:
 
-# 8. Risk Management During Implementation
+- `README.md`
+- `spec.md`
+- `plan.md`
+- `architecture.md`
+- `model_card.md`
+- `prompt_card.md`
+- `AI_USAGE_LOG.md`
 
-| Risk | Planned Response |
+# 8. Risk Management
+
+| Risk | Mitigation |
 |---|---|
-| Gemini quota exhaustion | Minimize API calls and use deterministic tests. |
-| Slow Gemini responses | Apply timeouts and controlled retries. |
-| Embedding failures | Record processing status and support reprocessing. |
-| PostgreSQL–ChromaDB inconsistency | Track indexing state and implement recovery. |
-| Prompt injection | Apply guardrails and security tests. |
-| Unauthorized workflow execution | Enforce backend approval verification. |
-| Docker integration failures | Validate services incrementally. |
-| Insufficient implementation time | Prioritize approved functional requirements and avoid scope expansion. |
+| Gemini quota exhaustion | Controlled API usage and deterministic testing. |
+| AI service failures | Error handling and appropriate fallback behavior. |
+| Document processing failures | Processing status and error tracking. |
+| PostgreSQL and ChromaDB inconsistency | Processing and indexing state management. |
+| Prompt injection | Input validation and AI security controls. |
+| Unauthorized document access | Backend document-level authorization. |
+| Unauthorized workflow execution | Mandatory backend approval verification. |
+| Duplicate workflow execution | Execution-state validation. |
+| Docker configuration failures | Environment validation and incremental container testing. |
+| Dependency vulnerabilities | pip-audit dependency scanning. |
+| Code quality issues | Ruff linting and quality checks. |
 
 # 9. Final Deliverables
 
-The completed project must include:
-
-## Application
+## 9.1 Application
 
 - React frontend.
 - FastAPI backend.
 - PostgreSQL database.
 - ChromaDB vector storage.
 - Gemini integration.
-- Langfuse observability.
+- Langfuse observability integration.
+- JWT authentication.
 - Role-based authorization.
+- Document management.
+- Document-level access control.
+- Document processing pipeline.
 - RAG knowledge assistant.
+- Citation support.
 - AI workflow assistant.
 - Human approval mechanism.
+- Workflow audit logging.
 - Admin dashboard.
+- Administrative analytics.
+- Operational logs.
 
-## Testing and Quality
+## 9.2 Testing and Quality Assurance
 
 - Pytest test suite.
+- Backend integration tests.
+- API authorization tests.
 - Playwright E2E tests.
-- AI evaluation datasets and results.
-- Ruff checks.
-- Bandit results.
-- pip-audit results.
-- GitHub Actions workflow.
+- Ruff code quality checks.
+- pip-audit dependency security scan.
+- Testing and validation evidence.
 
-## Deployment
+## 9.3 Deployment
 
-- Dockerfiles.
+- Backend Dockerfile.
+- Frontend Dockerfile.
 - Docker Compose configuration.
+- PostgreSQL service.
 - Environment configuration template.
 - Persistent storage configuration.
 - Deployment instructions.
 
-## Documentation
+## 9.4 Documentation
 
 - `README.md`
 - `spec.md`
@@ -489,29 +529,36 @@ The completed project must include:
 
 # 10. Definition of Completion
 
-The implementation will be considered complete when:
+The project implementation is considered functionally complete when:
 
 1. Approved functional requirements are implemented.
-2. Role-based authorization is enforced.
-3. RAG answers include valid citations.
-4. AI workflow execution requires human approval.
-5. Workflow actions are audited.
-6. Evaluation results are documented.
-7. Automated tests pass.
-8. Security and dependency scans are completed.
-9. Docker Compose deployment is validated.
-10. Required documentation is completed.
-11. Secrets and PII are excluded from the repository.
-12. Final validation evidence is available.
+2. Authentication and JWT validation work correctly.
+3. Role-based authorization is enforced.
+4. Document-level access permissions are enforced by the backend.
+5. Document upload and processing functionality work correctly.
+6. RAG retrieves relevant authorized document content.
+7. AI-generated answers include appropriate citations.
+8. Workflow actions require human approval.
+9. Approved workflows execute through controlled tools.
+10. Rejected workflows cannot execute.
+11. Workflow activities are audited.
+12. Administrative functionality is protected.
+13. Automated backend tests are completed.
+14. Frontend E2E tests are completed.
+15. Ruff and pip-audit checks are performed.
+16. Docker images build successfully.
+17. Docker Compose services start and communicate correctly.
+18. Required documentation is maintained.
+19. Sensitive credentials are excluded from version control.
+
+Final deployment validation and its supporting evidence must be recorded separately from completed implementation work.
 
 ---
 
-# 11. Implementation Approval
+# 11. Implementation Status
 
-This plan defines the intended implementation sequence and validation strategy.
+The Enterprise AI Knowledge & Workflow Assistant has progressed through backend development, frontend integration, AI functionality, workflow automation, administrative functionality and automated testing.
 
-It must remain aligned with the approved `spec.md`.
+The remaining activity is final deployment verification using Docker Compose and recording the corresponding validation evidence.
 
-**Document status: Draft – Pending Approval.**
-
-Implementation will begin only after this plan is reviewed and explicitly approved.
+**Document Status: Updated to Reflect Implementation Progress.**

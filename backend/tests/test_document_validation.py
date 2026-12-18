@@ -23,7 +23,7 @@ def test_invalid_pdf():
 
 
 def test_valid_txt():
-    file = BytesIO("Hello, this is a valid text file.".encode("utf-8"))
+    file = BytesIO(b"Hello, this is a valid text file.")
 
     validate_document_content(file, ".txt")
 

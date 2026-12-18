@@ -3,7 +3,6 @@ from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
 from app.core.config import settings
 
-
 database_url = URL.create(
     drivername="postgresql+psycopg",
     username=settings.db_user,

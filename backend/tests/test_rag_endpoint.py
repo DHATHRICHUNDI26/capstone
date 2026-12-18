@@ -1,11 +1,11 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
 
-from app.core.security import create_access_token
 from app.core.dependencies import get_rag_service
+from app.core.security import create_access_token
 from app.main import app
 from app.schemas.rag import (
     RAGQueryResponse,
@@ -28,7 +28,7 @@ def make_response():
                 relevance_score=0.91,
             )
         ],
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
 
 

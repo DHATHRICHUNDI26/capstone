@@ -1,7 +1,7 @@
 
 from sqlalchemy.dialects import postgresql
+
 from app.core.database import Base
-from app import models
 
 dialect = postgresql.dialect()
 

@@ -1,5 +1,5 @@
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from uuid import UUID
 
@@ -27,11 +27,11 @@ from app.schemas.document import (
     DocumentDetailResponse,
     DocumentListItem,
     DocumentListResponse,
-    DocumentProcessingStatusResponse,
-    DocumentUploadResponse,
+    DocumentPermissionResponse,
     DocumentPermissionUpdateRequest,
     DocumentPermissionUpdateResponse,
-    DocumentPermissionResponse,
+    DocumentProcessingStatusResponse,
+    DocumentUploadResponse,
 )
 from app.services.document_processing import process_document
 from app.services.document_storage import save_document_file
@@ -57,7 +57,6 @@ def upload_document(
     file_path = None
 
     try:
-        # Validate filename
         if not file.filename:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
@@ -70,24 +69,20 @@ def upload_document(
 
         extension = Path(original_filename).suffix.lower()
 
-        # Validate extension
         if extension not in {".pdf", ".txt"}:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Only PDF and TXT files are allowed",
             )
 
-        # Save file and calculate SHA-256 hash
         file_path, file_hash, file_size = save_document_file(
             file.file,
             extension,
         )
 
-        # Validate actual file content
         with open(file_path, "rb") as saved_file:
             validate_document_content(saved_file, extension)
 
-        # Check for duplicate content
         existing_document = db.scalar(
             select(Document).where(Document.file_hash == file_hash)
         )
@@ -98,8 +93,7 @@ def upload_document(
                 detail="A document with identical content already exists",
             )
 
-        # Create document metadata
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         document = Document(
             title=Path(original_filename).stem[:255],
@@ -115,12 +109,10 @@ def upload_document(
             updated_at=now,
         )
 
-        # Persist document metadata
         db.add(document)
         db.commit()
         db.refresh(document)
 
-        # Schedule document processing after successful commit
         background_tasks.add_task(
             process_document,
             str(document.id),
@@ -145,7 +137,7 @@ def upload_document(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A document with identical content already exists",
-        )
+        ) from None
 
     except ValueError as exc:
         db.rollback()
@@ -156,7 +148,7 @@ def upload_document(
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=str(exc),
-        )
+        ) from exc
 
     except Exception:
         db.rollback()
@@ -168,7 +160,6 @@ def upload_document(
 
     finally:
         file.file.close()
-
 
 @router.get(
     "",
@@ -426,7 +417,7 @@ def update_document_permissions(
                 document_id=document_id,
                 role_id=role_id,
                 granted_by=current_user.id,
-                created_at=datetime.now(timezone.utc),
+                created_at=datetime.now(UTC),
             )
             db.add(permission)
 

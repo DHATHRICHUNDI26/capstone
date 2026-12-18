@@ -1,9 +1,13 @@
-from app.models.role import Role
-from app.models.user import User
-from app.models.document import Document
-from app.models.document_role_permissions import DocumentRolePermission
-from app.models.support_request import SupportRequest
-from app.models.approval import Approval
-from app.models.audit_log import AuditLog
-from app.models.ai_usage_log import AIUsageLog
-from app.models.document_processing_log import DocumentProcessingLog
+from app.models.ai_usage_log import AIUsageLog as AIUsageLog
+from app.models.approval import Approval as Approval
+from app.models.audit_log import AuditLog as AuditLog
+from app.models.document import Document as Document
+from app.models.document_processing_log import (
+    DocumentProcessingLog as DocumentProcessingLog,
+)
+from app.models.document_role_permissions import (
+    DocumentRolePermission as DocumentRolePermission,
+)
+from app.models.role import Role as Role
+from app.models.support_request import SupportRequest as SupportRequest
+from app.models.user import User as User

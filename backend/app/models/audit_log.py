@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING, Any
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, func
+from sqlalchemy import DateTime, ForeignKey, Index, String
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -59,7 +59,7 @@ class AuditLog(Base):
         nullable=False,
     )
 
-    user: Mapped["User | None"] = relationship(
+    user: Mapped[User | None] = relationship(
         back_populates="audit_logs",
     )
 

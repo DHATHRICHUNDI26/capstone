@@ -1,18 +1,25 @@
-﻿from datetime import datetime, timezone
+﻿
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
+
 import pytest
+
 from app.core.security import create_access_token
+
+
 def make_user(role_name="Employee", role_id=2):
     return SimpleNamespace(
         id=uuid4(),
         full_name="Test User",
         email="test@example.com",
-        password_hash="test-hash",
+        password_hash="test-hash",          # noqa: S106
         role_id=role_id,
         role=SimpleNamespace(name=role_name),
         is_active=True,
     )
+
+
 def make_document():
     return SimpleNamespace(
         id=uuid4(),
@@ -22,20 +29,26 @@ def make_document():
         file_size=2048,
         uploaded_by=uuid4(),
         processing_status="completed",
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
+
+
 def auth_headers(user):
     token = create_access_token(str(user.id))
     return {"Authorization": f"Bearer {token}"}
+
+
 def test_admin_can_list_all_documents(client, mock_db):
     admin = make_user("Admin", 1)
     document = make_document()
     mock_db.scalar.side_effect = [admin, 1]
     mock_db.scalars.return_value.all.return_value = [document]
+
     response = client.get(
         "/api/v1/documents",
         headers=auth_headers(admin),
     )
+
     assert response.status_code == 200
     data = response.json()
     assert data["total"] == 1
@@ -45,9 +58,12 @@ def test_admin_can_list_all_documents(client, mock_db):
     assert len(data["items"]) == 1
     assert data["items"][0]["id"] == str(document.id)
     assert data["items"][0]["title"] == "Employee Handbook"
+
     # Admin listing must not require a role-permission filter.
     document_query = mock_db.scalars.call_args.args[0]
     assert "document_role_permissions" not in str(document_query)
+
+
 @pytest.mark.parametrize(
     "role_name,role_id",
     [
@@ -65,10 +81,12 @@ def test_non_admin_document_list_uses_role_permissions(
     document = make_document()
     mock_db.scalar.side_effect = [user, 1]
     mock_db.scalars.return_value.all.return_value = [document]
+
     response = client.get(
         "/api/v1/documents",
         headers=auth_headers(user),
     )
+
     assert response.status_code == 200
     assert response.json()["total"] == 1
     document_query = mock_db.scalars.call_args.args[0]
@@ -76,28 +94,36 @@ def test_non_admin_document_list_uses_role_permissions(
     assert "document_role_permissions" in query_text
     assert "role_id" in query_text
     assert "EXISTS" in query_text.upper()
+
+
 def test_document_list_pagination(client, mock_db):
     admin = make_user("Admin", 1)
     mock_db.scalar.side_effect = [admin, 45]
     mock_db.scalars.return_value.all.return_value = []
+
     response = client.get(
         "/api/v1/documents?page=2&page_size=10",
         headers=auth_headers(admin),
     )
+
     assert response.status_code == 200
     data = response.json()
     assert data["total"] == 45
     assert data["page"] == 2
     assert data["page_size"] == 10
     assert data["total_pages"] == 5
+
+
 def test_empty_document_list(client, mock_db):
     admin = make_user("Admin", 1)
     mock_db.scalar.side_effect = [admin, 0]
     mock_db.scalars.return_value.all.return_value = []
+
     response = client.get(
         "/api/v1/documents",
         headers=auth_headers(admin),
     )
+
     assert response.status_code == 200
     assert response.json() == {
         "items": [],
@@ -106,6 +132,8 @@ def test_empty_document_list(client, mock_db):
         "page_size": 20,
         "total_pages": 0,
     }
+
+
 @pytest.mark.parametrize(
     "query",
     [
@@ -120,24 +148,32 @@ def test_invalid_document_pagination_returns_422(
     query,
 ):
     admin = make_user("Admin", 1)
+
     response = client.get(
         f"/api/v1/documents{query}",
         headers=auth_headers(admin),
     )
+
     assert response.status_code == 422
+
+
 def test_missing_token_cannot_list_documents(client):
     response = client.get("/api/v1/documents")
     assert response.status_code == 401
+
+
 def test_admin_can_get_document_details(client, mock_db):
     admin = make_user("Admin", 1)
     document = make_document()
     document.error_message = None
-    document.updated_at = datetime.now(timezone.utc)
+    document.updated_at = datetime.now(UTC)
     mock_db.scalar.side_effect = [admin, document]
+
     response = client.get(
         f"/api/v1/documents/{document.id}",
         headers=auth_headers(admin),
     )
+
     assert response.status_code == 200
     data = response.json()
     assert data["id"] == str(document.id)
@@ -147,6 +183,8 @@ def test_admin_can_get_document_details(client, mock_db):
     assert data["error_message"] is None
     assert "file_path" not in data
     assert "file_hash" not in data
+
+
 def test_employee_with_permission_can_get_document_details(
     client,
     mock_db,
@@ -154,18 +192,22 @@ def test_employee_with_permission_can_get_document_details(
     employee = make_user("Employee", 2)
     document = make_document()
     document.error_message = None
-    document.updated_at = datetime.now(timezone.utc)
+    document.updated_at = datetime.now(UTC)
     mock_db.scalar.side_effect = [
         employee,
         document,
         SimpleNamespace(id=uuid4()),
     ]
+
     response = client.get(
         f"/api/v1/documents/{document.id}",
         headers=auth_headers(employee),
     )
+
     assert response.status_code == 200
     assert response.json()["id"] == str(document.id)
+
+
 def test_viewer_without_permission_cannot_get_document_details(
     client,
     mock_db,
@@ -177,28 +219,38 @@ def test_viewer_without_permission_cannot_get_document_details(
         document,
         None,
     ]
+
     response = client.get(
         f"/api/v1/documents/{document.id}",
         headers=auth_headers(viewer),
     )
+
     assert response.status_code == 403
     assert response.json()["detail"] == (
         "You do not have permission to access this document"
     )
+
+
 def test_missing_document_details_returns_404(client, mock_db):
     admin = make_user("Admin", 1)
     mock_db.scalar.side_effect = [admin, None]
+
     response = client.get(
         f"/api/v1/documents/{uuid4()}",
         headers=auth_headers(admin),
     )
+
     assert response.status_code == 404
     assert response.json()["detail"] == "Document not found"
+
+
 def test_missing_token_cannot_get_document_details(client):
     response = client.get(
         f"/api/v1/documents/{uuid4()}"
     )
     assert response.status_code == 401
+
+
 def test_admin_can_update_document_permissions(client, mock_db):
     admin = make_user("Admin", 1)
     document = make_document()
@@ -263,8 +315,8 @@ def test_invalid_role_ids_return_422(client, mock_db):
     )
 
     assert response.status_code == 422
-    assert mock_db.execute.not_called
-    assert mock_db.commit.not_called
+    mock_db.execute.assert_not_called()
+    mock_db.commit.assert_not_called()
 
 
 def test_duplicate_role_ids_return_422(client, mock_db):
@@ -280,8 +332,8 @@ def test_duplicate_role_ids_return_422(client, mock_db):
     )
 
     assert response.status_code == 422
-    assert mock_db.execute.not_called
-    assert mock_db.commit.not_called
+    mock_db.execute.assert_not_called()
+    mock_db.commit.assert_not_called()
 
 
 def test_missing_document_permissions_update_returns_404(
@@ -298,7 +350,7 @@ def test_missing_document_permissions_update_returns_404(
     )
 
     assert response.status_code == 404
-    assert mock_db.execute.not_called
+    mock_db.execute.assert_not_called()
 
 
 @pytest.mark.parametrize(
@@ -323,7 +375,7 @@ def test_non_admin_cannot_update_document_permissions(
     )
 
     assert response.status_code == 403
-    assert mock_db.execute.not_called
+    mock_db.execute.assert_not_called()
 
 
 def test_missing_token_cannot_update_document_permissions(client):
@@ -333,6 +385,8 @@ def test_missing_token_cannot_update_document_permissions(client):
     )
 
     assert response.status_code == 401
+
+
 def test_admin_can_get_document_permissions(client, mock_db):
     admin = make_user("Admin", 1)
     document = make_document()

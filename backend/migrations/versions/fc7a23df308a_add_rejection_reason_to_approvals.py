@@ -5,16 +5,15 @@ Revises: 1da97c08b778
 Create Date: 2026-12-16 19:02:10.467837
 
 """
-from typing import Sequence, Union
+from collections.abc import Sequence
 
-from alembic import op
 import sqlalchemy as sa
-
+from alembic import op
 
 revision: str = 'fc7a23df308a'
-down_revision: Union[str, Sequence[str], None] = '1da97c08b778'
-branch_labels: Union[str, Sequence[str], None] = None
-depends_on: Union[str, Sequence[str], None] = None
+down_revision: str | Sequence[str] | None = '1da97c08b778'
+branch_labels: str | Sequence[str] | None = None
+depends_on: str | Sequence[str] | None = None
 
 
 def upgrade() -> None:

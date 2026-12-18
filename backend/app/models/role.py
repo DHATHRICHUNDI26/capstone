@@ -1,24 +1,16 @@
 from __future__ import annotations
-from datetime import datetime
-
-from sqlalchemy import Identity, String, DateTime, func
-from sqlalchemy.orm import Mapped, mapped_column, relationship
-
-from app.core.database import Base
-
-
 
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import Identity, String, DateTime, func
+from sqlalchemy import DateTime, Identity, String, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
 if TYPE_CHECKING:
-    from app.models.user import User
     from app.models.document_role_permissions import DocumentRolePermission
+    from app.models.user import User
 class Role(Base):
     __tablename__ = "roles"
 
@@ -44,9 +36,9 @@ class Role(Base):
         server_default=func.now(),
     )
 
-    users: Mapped[list["User"]] = relationship(
+    users: Mapped[list[User]] = relationship(
         back_populates="role",
     )
-    document_permissions: Mapped[list["DocumentRolePermission"]] = relationship(
+    document_permissions: Mapped[list[DocumentRolePermission]] = relationship(
     back_populates="role",
     )

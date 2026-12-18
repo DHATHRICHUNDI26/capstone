@@ -1,7 +1,10 @@
 ﻿import pytest
+
 from app.services.document_chunking import (
     chunk_document_pages,
 )
+
+
 def test_preserves_pdf_page_numbers():
     pages = [
         (1, "First page content."),

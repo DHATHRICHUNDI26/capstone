@@ -1,5 +1,4 @@
 from app.core.rate_limiter import limiter
-from app.core.dependencies import get_current_user
 from app.core.security import create_access_token
 
 

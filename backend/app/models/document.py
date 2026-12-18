@@ -1,6 +1,8 @@
 from __future__ import annotations
+
 import uuid
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from sqlalchemy import (
     BigInteger,
@@ -13,16 +15,14 @@ from sqlalchemy import (
     func,
 )
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
-from typing import TYPE_CHECKING
-from sqlalchemy.orm import Mapped, mapped_column, relationship
 if TYPE_CHECKING:
-    from app.models.user import User
-    from app.models.document_role_permissions import DocumentRolePermission
     from app.models.document_processing_log import DocumentProcessingLog
+    from app.models.document_role_permissions import DocumentRolePermission
+    from app.models.user import User
 
 class Document(Base):
     __tablename__ = "documents"
@@ -84,7 +84,7 @@ class Document(Base):
         DateTime(timezone=True),
         nullable=False,
     )
-    uploaded_by_user: Mapped["User"] = relationship(
+    uploaded_by_user: Mapped[User] = relationship(
     back_populates="uploaded_documents",
     )
 
@@ -93,10 +93,10 @@ class Document(Base):
         nullable=False,
         onupdate=func.now(),
     )
-    role_permissions: Mapped[list["DocumentRolePermission"]] = relationship(
+    role_permissions: Mapped[list[DocumentRolePermission]] = relationship(
     back_populates="document",
 )
-    processing_logs: Mapped[list["DocumentProcessingLog"]] = relationship(
+    processing_logs: Mapped[list[DocumentProcessingLog]] = relationship(
     back_populates="document",
 )
 

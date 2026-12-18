@@ -1,8 +1,12 @@
-﻿from datetime import datetime, timezone
+﻿from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
+
 import pytest
+
 from app.services import document_processing
+
+
 class FakeQuery:
     def __init__(self, model):
         self.model = model
@@ -42,7 +46,7 @@ def document():
         title="Test Document",
         processing_status="pending",
         error_message=None,
-        updated_at=datetime.now(timezone.utc),
+        updated_at=datetime.now(UTC),
 )
 def setup_processing(monkeypatch, document, scalar_results):
     session = FakeSession(document, scalar_results)

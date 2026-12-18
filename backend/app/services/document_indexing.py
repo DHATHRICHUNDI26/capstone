@@ -1,9 +1,12 @@
 ﻿from typing import Any
 from uuid import UUID
-from app.services.document_extraction import extract_document_pages
+
 from app.services.document_chunking import chunk_document_pages
-from app.shared.ai_service import ai_service
+from app.services.document_extraction import extract_document_pages
 from app.services.vector_store import vector_store
+from app.shared.ai_service import ai_service
+
+
 def index_document(
     document_id: str,
     attempt_number: int,

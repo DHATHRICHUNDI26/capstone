@@ -1,4 +1,5 @@
 ﻿from pathlib import Path
+
 folder = Path("upload_test_files")
 folder.mkdir(exist_ok=True)
 # Create a minimal structurally valid PDF.

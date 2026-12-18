@@ -1,5 +1,8 @@
 import logging
+
 from app.core.config import settings
+
+
 def configure_logging() -> None:
     log_level = logging.DEBUG if settings.debug else logging.INFO
     logging.basicConfig(

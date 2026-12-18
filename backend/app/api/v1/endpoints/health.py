@@ -1,12 +1,15 @@
 ﻿import logging
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
+
 from app.core.database import engine
 from app.core.dependencies import require_roles
 from app.models.user import User
 from app.services.vector_store import vector_store
+
 logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/admin",

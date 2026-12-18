@@ -13,7 +13,6 @@ from app.schemas.rag import (
 )
 from app.services.rag_service import RAGService
 
-
 router = APIRouter(
     prefix="/rag",
     tags=["RAG"],

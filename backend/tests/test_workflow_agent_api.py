@@ -1,6 +1,8 @@
 ﻿from unittest.mock import patch
-from fastapi import HTTPException
+
 from app.core.dependencies import get_current_user
+
+
 def test_agent_requires_authentication(client):
     response = client.post(
         "/api/v1/workflows/agent",

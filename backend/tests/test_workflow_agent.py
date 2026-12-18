@@ -1,9 +1,13 @@
 ﻿from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import MagicMock
+
 import pytest
 from fastapi import HTTPException
+
 import app.services.workflow_agent as agent
+
+
 @pytest.fixture
 def setup_agent(monkeypatch):
     """Prepare a fully mocked Gemini workflow agent."""

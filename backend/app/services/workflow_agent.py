@@ -1,17 +1,20 @@
 ﻿from time import perf_counter
+
 from fastapi import HTTPException, Request
 from google.genai import types
 from sqlalchemy.orm import Session
+
 from app.core.config import settings
 from app.core.observability import (
+    extract_gemini_usage,
     observe,
     update_observation,
-    extract_gemini_usage,
 )
 from app.services.ai_usage import record_ai_usage
-from app.services.workflow_tools import WORKFLOW_TOOLS
 from app.services.workflow_tool_executor import execute_workflow_tool
+from app.services.workflow_tools import WORKFLOW_TOOLS
 from app.shared.ai_service import ai_service
+
 MAX_TOOL_CALLS = 5
 def _generate_workflow_response(
     client,

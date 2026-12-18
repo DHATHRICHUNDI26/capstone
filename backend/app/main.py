@@ -1,28 +1,27 @@
 ﻿from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-
-from app.core.rate_limiter import limiter
-from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
-from fastapi.exceptions import RequestValidationError
+
+from app.api.v1.endpoints import admin, approvals, health, workflows
 from app.api.v1.endpoints.auth import router as auth_router
 from app.api.v1.endpoints.documents import router as documents_router
 from app.api.v1.endpoints.rag import router as rag_router
 from app.api.v1.endpoints.users import router as users_router
-from app.api.v1.endpoints import workflows, approvals
-from app.core.logging_config import configure_logging
 from app.core.config import settings
-from app.core.observability import flush_langfuse
-from app.api.v1.endpoints import health
-from app.api.v1.endpoints import admin
-
 from app.core.exception_handlers import (
     http_exception_handler,
-    validation_exception_handler,
     unexpected_exception_handler,
+    validation_exception_handler,
 )
+from app.core.logging_config import configure_logging
+from app.core.observability import flush_langfuse
+from app.core.rate_limiter import limiter
+
 configure_logging()
 @asynccontextmanager
 async def lifespan(_app: FastAPI):

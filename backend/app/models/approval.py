@@ -11,8 +11,6 @@ from sqlalchemy import (
     Index,
     String,
     Text,
-    UniqueConstraint,
-    func,
 )
 from sqlalchemy.dialects.postgresql import JSONB, UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -20,8 +18,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 
 if TYPE_CHECKING:
-    from app.models.user import User
     from app.models.support_request import SupportRequest
+    from app.models.user import User
 
 
 class Approval(Base):
@@ -79,17 +77,17 @@ class Approval(Base):
        
     )
 
-    proposed_by_user: Mapped["User"] = relationship(
+    proposed_by_user: Mapped[User] = relationship(
         back_populates="proposed_approvals",
         foreign_keys=[proposed_by],
     )
 
-    reviewed_by_user: Mapped["User | None"] = relationship(
+    reviewed_by_user: Mapped[User | None] = relationship(
         back_populates="reviewed_approvals",
         foreign_keys=[reviewed_by],
     )
 
-    support_request: Mapped["SupportRequest | None"] = relationship(
+    support_request: Mapped[SupportRequest | None] = relationship(
         back_populates="approval",
     )
 

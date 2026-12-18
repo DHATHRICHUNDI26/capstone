@@ -19,8 +19,8 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.core.database import Base
 
 if TYPE_CHECKING:
-    from app.models.user import User
     from app.models.approval import Approval
+    from app.models.user import User
 
 
 class SupportRequest(Base):
@@ -76,10 +76,10 @@ class SupportRequest(Base):
         onupdate=func.now(),
     )
 
-    created_by_user: Mapped["User"] = relationship(
+    created_by_user: Mapped[User] = relationship(
         back_populates="support_requests",
     )
-    approval: Mapped["Approval | None"] = relationship(
+    approval: Mapped[Approval | None] = relationship(
     back_populates="support_request",
     )
 

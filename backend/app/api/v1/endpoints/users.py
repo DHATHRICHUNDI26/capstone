@@ -1,9 +1,11 @@
-from datetime import datetime, timezone
 import uuid
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, joinedload
+
 from app.core.database import get_db
 from app.core.dependencies import require_roles
 from app.core.security import get_password_hash
@@ -18,6 +20,7 @@ from app.schemas.user import (
     UserRoleUpdateRequest,
     UserStatusUpdateRequest,
 )
+
 router = APIRouter(
     prefix="/users",
     tags=["Users"],
@@ -86,7 +89,7 @@ def create_user(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
             detail="The specified role does not exist.",
         )
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     user = User(
         full_name=payload.full_name,
         email=payload.email,
@@ -105,7 +108,7 @@ def create_user(
         raise HTTPException(
             status_code=status.HTTP_409_CONFLICT,
             detail="A user with this email already exists.",
-        )
+        ) from None
     return UserCreateResponse(
         id=user.id,
         full_name=user.full_name,
@@ -172,7 +175,7 @@ def update_user_role(
         )
     user.role_id = role.id
     user.role = role
-    user.updated_at = datetime.now(timezone.utc)
+    user.updated_at = datetime.now(UTC)
     db.commit()
     db.refresh(user)
     return UserDetailResponse(
@@ -206,7 +209,7 @@ def update_user_status(
         )
 
     user.is_active = payload.is_active
-    user.updated_at = datetime.now(timezone.utc)
+    user.updated_at = datetime.now(UTC)
 
     db.commit()
     db.refresh(user)

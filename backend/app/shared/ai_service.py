@@ -1,14 +1,18 @@
 ﻿from time import perf_counter
 from uuid import UUID
+
 from google import genai
 from google.genai import types
+
 from app.core.config import settings
 from app.core.observability import (
+    extract_gemini_usage,
     observe,
     update_observation,
-    extract_gemini_usage,
 )
 from app.services.ai_usage import record_ai_usage
+
+
 class AIService:
     """Centralized service for Gemini AI operations."""
     def __init__(self) -> None:

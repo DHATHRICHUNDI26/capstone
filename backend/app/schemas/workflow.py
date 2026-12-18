@@ -1,7 +1,10 @@
 from datetime import datetime
 from typing import Literal
 from uuid import UUID
+
 from pydantic import BaseModel, ConfigDict, Field
+
+
 class SupportRequestProposalCreate(BaseModel):
     title: str = Field(min_length=1)
     description: str = Field(min_length=1)

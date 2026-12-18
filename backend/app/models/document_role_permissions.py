@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, ForeignKey, Index, UniqueConstraint, func
+from sqlalchemy import DateTime, ForeignKey, Index, UniqueConstraint
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -48,15 +48,15 @@ class DocumentRolePermission(Base):
       
     )
 
-    document: Mapped["Document"] = relationship(
+    document: Mapped[Document] = relationship(
         back_populates="role_permissions",
     )
 
-    role: Mapped["Role"] = relationship(
+    role: Mapped[Role] = relationship(
         back_populates="document_permissions",
     )
 
-    granted_by_user: Mapped["User"] = relationship(
+    granted_by_user: Mapped[User] = relationship(
         back_populates="granted_document_permissions",
         foreign_keys=[granted_by],
     )

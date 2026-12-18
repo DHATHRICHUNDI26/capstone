@@ -13,7 +13,6 @@ from sqlalchemy import (
     Integer,
     Numeric,
     String,
-    func,
 )
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -71,7 +70,7 @@ class AIUsageLog(Base):
     estimated_cost: Mapped[Decimal] = mapped_column(
         Numeric(12, 6),
         nullable=False,
-        default=Decimal("0"),
+        default=Decimal(0),
         server_default="0",
     )
 
@@ -86,7 +85,7 @@ class AIUsageLog(Base):
        
     )
 
-    user: Mapped["User | None"] = relationship(
+    user: Mapped[User | None] = relationship(
         back_populates="ai_usage_logs",
     )
 

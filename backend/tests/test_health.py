@@ -1,11 +1,15 @@
 ﻿from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import MagicMock
+
 from fastapi.testclient import TestClient
 from sqlalchemy.exc import SQLAlchemyError
+
 from app.api.v1.endpoints import health
 from app.core.dependencies import get_current_user
 from app.main import app
+
+
 def make_user(role_name):
     return SimpleNamespace(
         role=SimpleNamespace(name=role_name)

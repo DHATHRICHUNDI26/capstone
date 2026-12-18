@@ -26,8 +26,10 @@ def validate_document_content(
 
                 chunk.decode("utf-8")
 
-        except UnicodeDecodeError:
-            raise ValueError("TXT file must contain valid UTF-8 text")
+        except UnicodeDecodeError as exc:
+            raise ValueError(
+                "TXT file must contain valid UTF-8 text"
+                ) from exc
 
         finally:
             file.seek(0)

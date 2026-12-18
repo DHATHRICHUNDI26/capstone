@@ -1,11 +1,15 @@
 ﻿from types import SimpleNamespace
 from unittest.mock import MagicMock
 from uuid import uuid4
+
 import pytest
 from fastapi import HTTPException
+
 from app.models.support_request import SupportRequest
 from app.services import workflow_tool_executor
 from app.services.workflow_tool_executor import execute_workflow_tool
+
+
 @pytest.fixture
 def employee(test_user):
     return test_user
@@ -23,7 +27,7 @@ def test_create_support_request_delegates_to_existing_approval_workflow(
         return expected
     monkeypatch.setattr(
         workflow_tool_executor,
-        "create_support_request_proposal",
+        "create_support_request_proposal_record",
         mock_proposal,
     )
     request = MagicMock()

@@ -5,13 +5,16 @@
 |---|---|
 | Project Name | Enterprise AI Knowledge & Workflow Assistant |
 | Document Type | Software Requirements Specification |
-| Version | 1.0 |
-| Status | Draft – Pending Final Review |
+| Version | 2.0 |
+| Status | Implemented Requirements Baseline – Final Validation |
 | Backend | Python + FastAPI |
-| Frontend | React + TypeScript + Vite |
+| Frontend | React + JavaScript (JSX) + Vite |
 | Relational Database | PostgreSQL |
+| ORM | SQLAlchemy 2.0 |
+| Database Migrations | Alembic |
 | Vector Database | ChromaDB |
-| LLM | Gemini 3.5 Lite |
+| LLM | Gemini 3.5 Flash Lite |
+| Embeddings | Gemini embedding integration |
 | AI Observability | Langfuse |
 | Deployment | Docker Compose |
 
@@ -23,9 +26,9 @@
 
 The purpose of this project is to develop an Enterprise AI Knowledge & Workflow Assistant that enables employees to retrieve organizational information from uploaded documents and perform predefined IT support workflows through an AI-powered conversational interface.
 
-The application combines Retrieval-Augmented Generation (RAG), AI function calling, role-based access control, and human approval mechanisms to provide a secure and controlled enterprise AI solution.
+The application combines Retrieval-Augmented Generation (RAG), AI function calling, role-based access control, document-level permissions, and human approval mechanisms to provide a secure and controlled enterprise AI solution.
 
-The system will provide two primary capabilities:
+The system provides two primary capabilities:
 
 1. **Knowledge Assistance:** Employees can ask natural-language questions and receive context-grounded answers with document citations.
 2. **Workflow Assistance:** Employees can describe IT-related issues, receive structured support-request proposals, and submit them through a mandatory human approval process.
@@ -47,6 +50,7 @@ This project addresses these challenges through:
 - Predefined AI-powered workflow tools.
 - Mandatory human approval.
 - Role-based authorization.
+- Document-level access control.
 - AI evaluation and observability.
 
 ## 1.3 Objectives
@@ -59,6 +63,7 @@ The primary objectives are:
 - Implement AI-powered IT support workflows.
 - Enforce human approval before workflow execution.
 - Implement role-based access control.
+- Enforce document-level permissions.
 - Evaluate retrieval, answer quality, and agent behavior.
 - Monitor AI performance, latency, token usage, and failures.
 - Provide reproducible deployment using Docker Compose.
@@ -69,7 +74,7 @@ The primary objectives are:
 
 ## 2.1 In Scope
 
-The application will include:
+The application includes:
 
 - User authentication and authorization.
 - Three user roles: Admin, Employee, and Viewer.
@@ -87,12 +92,16 @@ The application will include:
 - Support-request status retrieval.
 - Workflow audit trails.
 - Administrative dashboard.
+- Document-level access permissions.
+- Document processing status and error tracking.
 - AI evaluation.
 - Security and guardrails.
 - Langfuse observability.
 - Automated testing.
+- Code quality checks.
+- Dependency security auditing.
 - Docker Compose deployment.
-- GitHub Actions CI.
+- GitHub Actions CI as a project integration requirement.
 
 ## 2.2 Out of Scope
 
@@ -112,7 +121,7 @@ The following are not part of the current implementation:
 
 # 3. User Roles and Authorization
 
-The application will use Role-Based Access Control (RBAC).
+The application uses Role-Based Access Control (RBAC).
 
 Three roles are defined.
 
@@ -124,6 +133,7 @@ Responsibilities:
 
 - Manage users and roles.
 - Upload and manage documents.
+- Configure document-level access permissions.
 - View document processing information.
 - Access the knowledge assistant.
 - Create and review support-request proposals.
@@ -153,7 +163,7 @@ The Viewer has read-only access.
 
 Responsibilities:
 
-- View approved knowledge resources.
+- View authorized knowledge resources.
 - Ask questions about authorized documents.
 - Access permitted read-only information.
 
@@ -174,6 +184,7 @@ Restrictions:
 | Ask questions | Yes | Yes | Yes |
 | Upload documents | Yes | Yes | No |
 | View document processing status | Yes | Yes | No |
+| Configure document access | Yes | No | No |
 | Create support proposals | Yes | Yes | No |
 | Approve/reject own proposals | Yes | Yes | No |
 | Track support requests | Yes | Yes | No |
@@ -182,7 +193,9 @@ Restrictions:
 | Administrative dashboard | Yes | No | No |
 | View all audit records | Yes | No | No |
 
-Document-level permissions will additionally restrict which documents users can retrieve.
+Document-level permissions additionally restrict which documents users can retrieve.
+
+Administrators can configure document access according to user roles. Backend document retrieval by document ID must enforce the applicable permissions.
 
 All authorization decisions must be enforced by the backend. Frontend visibility restrictions alone are not considered security controls.
 
@@ -193,7 +206,7 @@ All authorization decisions must be enforced by the backend. Frontend visibility
 | Layer | Technology |
 |---|---|
 | Frontend | React |
-| Frontend Language | TypeScript |
+| Frontend Language | JavaScript (JSX) |
 | Frontend Build Tool | Vite |
 | Backend | Python |
 | Backend Framework | FastAPI |
@@ -205,15 +218,15 @@ All authorization decisions must be enforced by the backend. Frontend visibility
 | ORM | SQLAlchemy 2.0 |
 | Database Migrations | Alembic |
 | Vector Database | ChromaDB |
-| LLM | Gemini 3.5 Lite |
-| Embeddings | Gemini embedding model |
+| LLM | Gemini 3.5 Flash Lite |
+| Embeddings | Gemini embedding integration |
 | AI Function Calling | Gemini Function Calling |
 | AI Observability | Langfuse |
 | Backend Testing | Pytest |
 | Frontend E2E Testing | Playwright |
-| Linting and Formatting | Ruff |
-| Security Scanning | Bandit |
+| Linting and Code Quality | Ruff |
 | Dependency Scanning | pip-audit |
+| Security Scanning | Bandit (if included in final security validation) |
 | CI/CD | GitHub Actions |
 | Containerization | Docker |
 | Orchestration | Docker Compose |
@@ -225,11 +238,11 @@ All authorization decisions must be enforced by the backend. Frontend visibility
 
 ## 5.1 Architectural Pattern
 
-The application will follow a **Modular Monolith Architecture**.
+The application follows a Modular Monolith Architecture.
 
-The backend will run as a single FastAPI application, internally divided into independent functional modules.
+The backend runs as a single FastAPI application, internally divided into independent functional modules.
 
-Each module will have clearly defined responsibilities and communicate through application services.
+Each module has clearly defined responsibilities and communicates through application services.
 
 This approach provides separation of concerns without introducing the operational complexity of microservices.
 
@@ -237,19 +250,24 @@ This approach provides separation of concerns without introducing the operationa
 
 ### Layer 1: Presentation Layer
 
-Technology: React + TypeScript + Vite.
+Technology: React + JavaScript (JSX) + Vite.
 
 Responsibilities:
 
 - Authentication interface.
 - Role-aware navigation.
 - Employee dashboard.
-- Document management interface.
+- Document listing and pagination.
+- Document upload interface.
+- Individual document details page.
 - Knowledge assistant interface.
 - Support assistant interface.
 - Approval interface.
 - Support-request history.
 - Administrative dashboard.
+- AI usage information.
+- Audit logs.
+- Document processing logs.
 
 ### Layer 2: API Layer
 
@@ -264,11 +282,9 @@ Responsibilities:
 - Response serialization.
 - API exception handling.
 
-All API endpoints will use the `/api/v1/` prefix.
+All API endpoints use the `/api/v1/` prefix.
 
 ### Layer 3: Application Layer
-
-Contains the business logic and functional modules.
 
 | Module | Responsibility |
 |---|---|
@@ -298,6 +314,8 @@ Responsibilities:
 
 All Gemini interactions must pass through the centralized AI module.
 
+The answer-generation model and embedding model must be configured independently.
+
 ### Layer 5: Data Layer
 
 **PostgreSQL**
@@ -307,6 +325,7 @@ Stores:
 - Users.
 - Roles.
 - Document metadata.
+- Document access permissions.
 - Support requests.
 - Approval records.
 - Audit records.
@@ -323,11 +342,9 @@ Stores:
 - Document identifiers.
 - Retrieval metadata.
 
-ChromaDB is used for semantic search and can be rebuilt from successfully processed source documents.
-
 **Document Storage**
 
-Original PDF and TXT files will be stored in a backend-managed directory mounted as a persistent Docker volume.
+Original PDF and TXT files are stored in a backend-managed directory mounted as a persistent Docker volume.
 
 **Langfuse**
 
@@ -341,30 +358,23 @@ The available features depend on the authenticated user's role.
 
 The backend independently verifies permissions before allowing access to protected operations.
 
-The application will not create separate backend applications for different roles.
+## 5.4 Document-Level Access Control
 
-## 5.4 System Communication
+The system must support document-level access permissions.
 
-The frontend communicates with FastAPI using REST APIs over HTTP/HTTPS.
+Requirements:
 
-Communication formats:
-
-- JSON for normal API requests and responses.
-- Multipart/form-data for document uploads.
-
-FastAPI communicates with:
-
-- PostgreSQL for relational data.
-- ChromaDB for vector operations.
-- Gemini for AI generation and embeddings.
-- Langfuse for AI observability.
-- Persistent document storage for original files.
+- Administrators can configure document access permissions.
+- Access can be assigned according to user roles.
+- Backend document retrieval must enforce applicable permissions.
+- Unauthorized documents must not be included in RAG retrieval.
+- Frontend restrictions must not replace backend authorization.
 
 ## 5.5 Database Consistency
 
 PostgreSQL remains the source of truth.
 
-The application will not attempt distributed transactions between PostgreSQL and ChromaDB.
+The application does not attempt distributed transactions between PostgreSQL and ChromaDB.
 
 Instead:
 
@@ -403,6 +413,12 @@ Instead:
 - FR-02.9: Document processing status must be tracked.
 - FR-02.10: Authorized users must be able to view processing status.
 - FR-02.11: Document access permissions must be enforced.
+- FR-02.12: The system must support document listing and pagination.
+- FR-02.13: Authorized users must be able to view individual document details.
+- FR-02.14: Document details must include relevant metadata and processing information.
+- FR-02.15: The system must expose processing errors when applicable.
+- FR-02.16: The system must provide information about the latest processing attempt.
+- FR-02.17: Administrators must be able to configure document-level access permissions.
 
 ## FR-03: RAG Knowledge Assistant
 
@@ -435,7 +451,7 @@ Instead:
 
 - FR-05.1: Users must be able to describe IT-related issues using natural language.
 - FR-05.2: Gemini Function Calling must identify appropriate predefined tools.
-- FR-05.3: The supported tools must include:
+- FR-05.3: Supported tools must include:
   - `create_support_request`
   - `get_support_request_status`
 - FR-05.4: Tool arguments must be validated by the backend.
@@ -448,7 +464,7 @@ Instead:
 - FR-05.11: Users must be able to retrieve support-request status.
 - FR-05.12: Workflow operations must be audited.
 
-**Security restrictions:**
+Security restrictions:
 
 - Gemini must not access PostgreSQL directly.
 - Only predefined backend functions may execute.
@@ -462,11 +478,13 @@ Authorized administrators must be able to:
 - FR-06.1: View users.
 - FR-06.2: Manage user roles.
 - FR-06.3: View uploaded documents.
-- FR-06.4: View document processing information.
-- FR-06.5: View AI and support-request activity.
-- FR-06.6: View application health.
-- FR-06.7: Monitor latency, token usage, and estimated costs.
-- FR-06.8: View errors and failed requests.
+- FR-06.4: Configure document-level access.
+- FR-06.5: View document processing information.
+- FR-06.6: View AI and support-request activity.
+- FR-06.7: View application health.
+- FR-06.8: Monitor latency, token usage, and estimated costs.
+- FR-06.9: View errors and failed requests.
+- FR-06.10: View authorized audit information.
 
 ## FR-07: Error Handling
 
@@ -491,20 +509,20 @@ The system must provide consistent API error responses, controlled retries, and 
 
 The system must support evaluation of three AI capabilities.
 
-**Retrieval evaluation:**
+Retrieval evaluation:
 
 - Hit@3.
 - Mean Reciprocal Rank (MRR).
 - Retrieval relevance.
 
-**Answer evaluation:**
+Answer evaluation:
 
 - Answer correctness.
 - Faithfulness to retrieved context.
 - Citation correctness.
 - Appropriate insufficient-context fallback.
 
-**Agent evaluation:**
+Agent evaluation:
 
 - Intent identification.
 - Tool selection.
@@ -557,22 +575,24 @@ Deterministic tests must be preferred in routine CI execution to minimize unnece
 |---|---|---|
 | NFR-01 | Performance | Target average RAG response time below 3 seconds under a defined local test workload. |
 | NFR-02 | Reliability | The application must handle LLM and database failures gracefully without crashing. |
-| NFR-03 | Security | The application must implement secure password hashing, JWT authentication, RBAC, and protected API endpoints. |
-| NFR-04 | AI Safety | The application must protect against prompt injection, treat uploaded documents as untrusted, and provide grounded answers with valid citations. |
+| NFR-03 | Security | Implement secure password hashing, JWT authentication, RBAC, and protected API endpoints. |
+| NFR-04 | AI Safety | Protect against prompt injection, treat uploaded documents as untrusted, and provide grounded answers with valid citations. |
 | NFR-05 | Scalability | The modular backend must support future extension. |
 | NFR-06 | Maintainability | API endpoints, business logic, database operations, and AI services must be separated. |
 | NFR-07 | Validation | Pydantic must validate API requests, responses, and structured AI outputs. |
 | NFR-08 | Deployment | The application must support reproducible Docker Compose deployment. |
 | NFR-09 | Observability | Langfuse must support AI tracing, token usage, estimated costs, latency, and failure monitoring. |
 | NFR-10 | Testing | The application must include automated unit, integration, security, and Playwright E2E tests. |
+| NFR-11 | Code Quality | Python code must undergo Ruff linting and code quality checks. |
+| NFR-12 | Dependency Security | Python dependencies must be scanned using pip-audit. |
 
-The performance target will be validated under a documented local test workload. External Gemini API latency and free-tier availability are dependencies that may affect observed performance.
+The performance target must be validated under a documented test workload. External Gemini API latency and free-tier availability are dependencies that may affect observed performance.
 
 ---
 
 # 8. Document Processing Architecture
 
-Document processing will use FastAPI BackgroundTasks.
+Document processing uses FastAPI BackgroundTasks.
 
 Processing sequence:
 
@@ -630,7 +650,7 @@ Duplicate execution must be prevented through backend-controlled execution state
 
 # 11. Backend API Organization
 
-All APIs will use the `/api/v1/` prefix.
+All APIs use the `/api/v1/` prefix.
 
 | Module | Example Endpoints |
 |---|---|
@@ -643,15 +663,13 @@ All APIs will use the `/api/v1/` prefix.
 | Audit | `/audit` |
 | Administration | `/admin/dashboard`, `/admin/health` |
 
-These are proposed endpoint names. Detailed request and response contracts will be established during API design.
-
-FastAPI OpenAPI documentation will describe the API contracts.
+Detailed request and response contracts are defined through FastAPI OpenAPI documentation.
 
 ---
 
 # 12. Error Handling and Recovery
 
-The application will use centralized FastAPI exception handlers.
+The application uses centralized FastAPI exception handlers.
 
 | Failure | Expected Behavior |
 |---|---|
@@ -697,8 +715,6 @@ Proposed acceptance thresholds:
 | MRR | ≥ 0.75 |
 | Retrieval Relevance | ≥ 80% |
 
-Expected relevant document chunks must be identified for each evaluation question.
-
 ## 13.2 Answer Evaluation
 
 Evaluation dimensions:
@@ -708,7 +724,7 @@ Evaluation dimensions:
 - Citation correctness.
 - Appropriate fallback when information is unavailable.
 
-Assessment will combine manual evaluation and deterministic validation.
+Assessment combines manual evaluation and deterministic validation.
 
 ## 13.3 Agent Evaluation
 
@@ -728,11 +744,11 @@ Evaluation dimensions:
 - Duplicate execution prevention.
 - Status retrieval.
 
-Gemini-based evaluation will be used selectively. Deterministic tests will verify backend authorization, validation, approval, and execution behavior.
+Gemini-based evaluation will be used selectively. Deterministic tests verify backend authorization, validation, approval, and execution behavior.
 
 ## 13.4 CI Evaluation
 
-Routine CI must prioritize deterministic tests.
+Routine CI prioritizes deterministic tests.
 
 Gemini API calls should be minimized to conserve free-tier quota.
 
@@ -749,10 +765,10 @@ Evaluation datasets and thresholds must be maintained as project artifacts.
 | R-03 | Unauthorized document access | RBAC, document-level access checks, and authorization during retrieval. |
 | R-04 | Invalid LLM output | Pydantic validation, controlled retries, and fallback handling. |
 | R-05 | Gemini API failure | Timeouts, limited retries, exception handling, and graceful fallback. |
-| R-06 | Excessive API usage or quota exhaustion | Caching, controlled API calls, usage monitoring, and minimized embedding/generation requests. |
+| R-06 | Excessive API usage or quota exhaustion | Caching, controlled API calls, usage monitoring, and minimized unnecessary requests. |
 | R-07 | Unauthorized workflow execution | Mandatory approval, backend verification, argument validation, and duplicate execution prevention. |
 | R-08 | Database failure | Health checks, transaction handling, and controlled errors. |
-| R-09 | Dependency vulnerabilities | Bandit, pip-audit, and vulnerability remediation. |
+| R-09 | Dependency vulnerabilities | pip-audit and vulnerability remediation. |
 | R-10 | PostgreSQL–ChromaDB inconsistency | Processing states, partial-failure handling, and controlled reprocessing. |
 
 ---
@@ -794,8 +810,8 @@ Security must be enforced at the backend.
 
 ## 15.5 Security Validation
 
-- Bandit static analysis.
-- pip-audit dependency scanning.
+- Dependency vulnerability scanning using pip-audit.
+- Static security analysis where included in the validation pipeline.
 - Prompt injection tests.
 - Unauthorized access tests.
 - Approval bypass tests.
@@ -805,9 +821,9 @@ Security must be enforced at the backend.
 
 # 16. Observability Architecture
 
-Langfuse will be used for AI observability.
+Langfuse is used for AI observability.
 
-The system must monitor:
+The system monitors:
 
 - Gemini traces.
 - LLM latency.
@@ -816,11 +832,11 @@ The system must monitor:
 - AI failures.
 - Workflow tool execution traces.
 
-Python logging will capture application-level events.
+Python logging captures application-level events.
 
-FastAPI health endpoints will expose application and dependency health information.
+FastAPI health endpoints expose application and dependency health information.
 
-The Admin Dashboard will display relevant operational metrics.
+The Admin Dashboard displays relevant operational metrics.
 
 Sensitive information such as passwords, JWTs, API keys, and unnecessary document content must not be logged.
 
@@ -836,29 +852,32 @@ Observability failures must not crash the main application.
 | Integration Testing | Pytest | Validate interactions between modules and databases. |
 | API Testing | FastAPI TestClient | Validate REST endpoints and authorization. |
 | Frontend E2E | Playwright | Validate complete user workflows. |
-| Security Testing | Pytest + Bandit | Validate access restrictions and security controls. |
-| Dependency Scanning | pip-audit | Identify vulnerable dependencies. |
+| Security Testing | Pytest | Validate access restrictions and security controls. |
+| Code Quality | Ruff | Validate Python linting and code quality. |
+| Dependency Scanning | pip-audit | Identify vulnerable Python dependencies. |
 | AI Evaluation | Custom scripts | Evaluate retrieval, answer quality, and agent behavior. |
 
 ## 17.1 CI Pipeline
 
-GitHub Actions will execute:
+GitHub Actions is the intended CI integration.
+
+The pipeline should execute:
 
 1. Ruff linting and formatting checks.
-2. Bandit security scanning.
-3. pip-audit dependency scanning.
-4. Backend automated tests.
-5. Frontend build.
-6. Playwright E2E tests.
-7. Deterministic evaluation checks.
+2. Dependency security scanning using pip-audit.
+3. Backend automated tests.
+4. Frontend build.
+5. Playwright E2E tests.
+6. Deterministic evaluation checks.
+7. Additional static security checks where configured.
 
-External Gemini calls will not be required for every routine CI run.
+External Gemini calls should not be required for every routine CI run.
 
 ---
 
 # 18. Deployment Architecture
 
-Docker Compose will manage the following services:
+Docker Compose manages the application services.
 
 | Service | Responsibility |
 |---|---|
@@ -876,6 +895,7 @@ Additional requirements:
 - Persistent volume for original uploaded documents.
 - Health checks for critical services.
 - Reproducible deployment configuration.
+- Frontend-to-backend communication.
 
 ---
 
@@ -883,23 +903,24 @@ Additional requirements:
 
 ## 19.1 PostgreSQL
 
-PostgreSQL will store:
+PostgreSQL stores:
 
 - User records.
 - Role information.
 - Document metadata.
+- Document access permissions.
 - Support requests.
 - Approval decisions.
 - Audit records.
 - Workflow execution information.
 
-SQLAlchemy 2.0 will handle ORM operations.
+SQLAlchemy 2.0 handles ORM operations.
 
-Alembic will manage database migrations.
+Alembic manages database migrations.
 
 ## 19.2 ChromaDB
 
-ChromaDB will store:
+ChromaDB stores:
 
 - Extracted document chunks.
 - Embeddings.
@@ -908,15 +929,15 @@ ChromaDB will store:
 
 ## 19.3 Original Document Storage
 
-Original PDF and TXT files will be stored in a backend-managed directory mounted as a persistent Docker volume.
+Original PDF and TXT files are stored in a backend-managed directory mounted as a persistent Docker volume.
 
-PostgreSQL will maintain their metadata and storage paths.
+PostgreSQL maintains their metadata and storage paths.
 
 ---
 
 # 20. User Stories and Acceptance Criteria
 
-The following 46 user stories form the approved requirements baseline.
+The following user stories form the approved requirements baseline.
 
 ## FR-01: Authentication and Authorization
 
@@ -926,98 +947,101 @@ The following 46 user stories form the approved requirements baseline.
 | US-02 | As a user, I want authenticated API access. | Valid JWT is accepted; invalid or expired JWT is rejected. |
 | US-03 | As an Admin, I want to manage user roles. | Authorized Admin can assign supported roles. |
 | US-04 | As a system, I want to enforce permissions. | Unauthorized operations are rejected by the backend. |
+| US-05 | As an Admin, I want to configure document access. | Document permissions are configurable and enforced by the backend. |
 
 ## FR-02: Document Management
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-05 | As an authorized user, I want to upload documents. | Supported PDF and TXT files are accepted. |
-| US-06 | As a user, I want uploaded documents processed automatically. | Text extraction, chunking, embedding, and indexing occur. |
-| US-07 | As a user, I want to see document processing status. | Processing status is available. |
-| US-08 | As an Admin, I want to view uploaded documents. | Authorized administrative access is provided. |
-| US-09 | As a system, I want to handle invalid and duplicate documents. | Invalid files are rejected and duplicates are handled consistently. |
+| US-06 | As an authorized user, I want to upload documents. | Supported PDF and TXT files are accepted. |
+| US-07 | As a user, I want uploaded documents processed automatically. | Text extraction, chunking, embedding, and indexing occur. |
+| US-08 | As a user, I want to see document processing status. | Processing status and errors are available. |
+| US-09 | As an Admin, I want to view uploaded documents. | Authorized administrative access is provided. |
+| US-10 | As a system, I want to handle invalid and duplicate documents. | Invalid files are rejected and duplicates are handled consistently. |
+| US-11 | As a user, I want to view document details. | Document metadata and processing information are displayed. |
+| US-12 | As a user, I want to navigate document listings. | Document listing and pagination are supported. |
 
 ## FR-03: RAG Knowledge Assistant
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-10 | As a user, I want to ask natural-language questions. | Questions are accepted and processed. |
-| US-11 | As a user, I want grounded answers. | Answers are based on retrieved authorized context. |
-| US-12 | As a user, I want answer citations. | Citations identify supporting documents and page references where available. |
-| US-13 | As a user, I want an insufficient-context response. | Unsupported questions receive an appropriate fallback. |
-| US-14 | As a developer, I want to evaluate retrieval. | Retrieval metrics are calculated against a verified dataset. |
+| US-13 | As a user, I want to ask natural-language questions. | Questions are accepted and processed. |
+| US-14 | As a user, I want grounded answers. | Answers are based on retrieved authorized context. |
+| US-15 | As a user, I want answer citations. | Citations identify supporting documents and page references where available. |
+| US-16 | As a user, I want an insufficient-context response. | Unsupported questions receive an appropriate fallback. |
+| US-17 | As a developer, I want to evaluate retrieval. | Retrieval metrics are calculated against a verified dataset. |
 
 ## FR-04: Structured AI Responses
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-15 | As a developer, I want structured AI responses. | AI output follows a predefined schema. |
-| US-16 | As a user, I want consistent response information. | Answer, sources, confidence, and status are returned. |
-| US-17 | As a system, I want to handle invalid AI output. | Invalid output is rejected or handled through controlled fallback. |
+| US-18 | As a developer, I want structured AI responses. | AI output follows a predefined schema. |
+| US-19 | As a user, I want consistent response information. | Answer, sources, confidence, and status are returned. |
+| US-20 | As a system, I want to handle invalid AI output. | Invalid output is rejected or handled through controlled fallback. |
 
 ## FR-05: AI Workflow Assistant
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-18 | As an Employee, I want to describe an IT issue. | The system identifies the intended support workflow. |
-| US-19 | As an Employee, I want a structured support proposal. | The proposal contains validated information. |
-| US-20 | As an Employee, I want to approve or reject proposals. | Only approved proposals can execute. |
-| US-21 | As an Employee, I want to retrieve request status. | The system returns the appropriate support-request status. |
-| US-22 | As an Admin, I want workflow audit information. | Proposals, decisions, and execution outcomes are recorded. |
+| US-21 | As an Employee, I want to describe an IT issue. | The system identifies the intended support workflow. |
+| US-22 | As an Employee, I want a structured support proposal. | The proposal contains validated information. |
+| US-23 | As an Employee, I want to approve or reject proposals. | Only approved proposals can execute. |
+| US-24 | As an Employee, I want to retrieve request status. | The system returns the appropriate support-request status. |
+| US-25 | As an Admin, I want workflow audit information. | Proposals, decisions, and execution outcomes are recorded. |
 
 ## FR-06: Administration Dashboard
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-23 | As an Admin, I want to view users. | User information is displayed. |
-| US-24 | As an Admin, I want to manage roles. | Authorized role changes are supported. |
-| US-25 | As an Admin, I want to view documents. | Document metadata and status are available. |
-| US-26 | As an Admin, I want to view AI and support activity. | Relevant activity information is displayed. |
-| US-27 | As an Admin, I want operational metrics. | Relevant latency, usage, and cost information is available. |
-| US-28 | As an Admin, I want application health information. | Health information is displayed. |
+| US-26 | As an Admin, I want to view users. | User information is displayed. |
+| US-27 | As an Admin, I want to manage roles. | Authorized role changes are supported. |
+| US-28 | As an Admin, I want to view documents. | Document metadata and status are available. |
+| US-29 | As an Admin, I want to view AI and support activity. | Relevant activity information is displayed. |
+| US-30 | As an Admin, I want operational metrics. | Relevant latency, usage, and cost information is available. |
+| US-31 | As an Admin, I want application health information. | Health information is displayed. |
 
 ## FR-07: Error Handling
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-29 | As a user, I want understandable errors. | Errors use consistent and safe responses. |
-| US-30 | As a system, I want graceful service failure handling. | External and database failures do not crash the application. |
-| US-31 | As an Admin, I want failure information. | Relevant failures are recorded and observable. |
+| US-32 | As a user, I want understandable errors. | Errors use consistent and safe responses. |
+| US-33 | As a system, I want graceful service failure handling. | External and database failures do not crash the application. |
+| US-34 | As an Admin, I want failure information. | Relevant failures are recorded and observable. |
 
 ## FR-08: AI Evaluation
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-32 | As a developer, I want retrieval evaluation. | Hit@3, MRR, and relevance are measured. |
-| US-33 | As a developer, I want answer evaluation. | Correctness, faithfulness, and citation correctness are assessed. |
-| US-34 | As a developer, I want agent evaluation. | Intent, tool selection, validation, and approval are assessed. |
-| US-35 | As a developer, I want evaluation thresholds in CI. | Deterministic evaluation checks run in CI. |
+| US-35 | As a developer, I want retrieval evaluation. | Hit@3, MRR, and relevance are measured. |
+| US-36 | As a developer, I want answer evaluation. | Correctness, faithfulness, and citation correctness are assessed. |
+| US-37 | As a developer, I want agent evaluation. | Intent, tool selection, validation, and approval are assessed. |
+| US-38 | As a developer, I want evaluation thresholds. | Deterministic evaluation checks can run in CI. |
 
 ## FR-09: Security and Guardrails
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-36 | As a system, I want to enforce resource permissions. | Unauthorized resource access is blocked. |
-| US-37 | As a system, I want to protect against untrusted documents. | Document content cannot override system instructions. |
-| US-38 | As a system, I want approval enforcement. | Workflow actions cannot bypass mandatory approval. |
-| US-39 | As a developer, I want security scans. | Security and dependency scanning are integrated. |
+| US-39 | As a system, I want to enforce resource permissions. | Unauthorized resource access is blocked. |
+| US-40 | As a system, I want to protect against untrusted documents. | Document content cannot override system instructions. |
+| US-41 | As a system, I want approval enforcement. | Workflow actions cannot bypass mandatory approval. |
+| US-42 | As a developer, I want security scans. | Dependency and configured static security scans can be executed. |
 
 ## FR-10: AI Observability
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-40 | As an Admin, I want AI traces. | AI interactions are traceable through Langfuse. |
-| US-41 | As an Admin, I want AI usage metrics. | Latency and token usage are tracked. |
-| US-42 | As an Admin, I want failure and cost monitoring. | Estimated costs and failures are observable. |
+| US-43 | As an Admin, I want AI traces. | AI interactions are traceable through Langfuse. |
+| US-44 | As an Admin, I want AI usage metrics. | Latency and token usage are tracked. |
+| US-45 | As an Admin, I want failure and cost monitoring. | Estimated costs and failures are observable. |
 
 ## FR-11: Workflow Audit Trail
 
 | ID | User Story | Acceptance Criteria |
 |---|---|---|
-| US-43 | As an Admin, I want proposed requests recorded. | Workflow proposals are auditable. |
-| US-44 | As an Admin, I want approval decisions recorded. | Approval and rejection identities and outcomes are stored. |
-| US-45 | As an Admin, I want execution attempts recorded. | Tool attempts and execution outcomes are stored. |
-| US-46 | As a system, I want protected audit records. | Unauthorized access to audit records is prevented. |
+| US-46 | As an Admin, I want proposed requests recorded. | Workflow proposals are auditable. |
+| US-47 | As an Admin, I want approval decisions recorded. | Approval and rejection identities and outcomes are stored. |
+| US-48 | As an Admin, I want execution attempts recorded. | Tool attempts and execution outcomes are stored. |
+| US-49 | As a system, I want protected audit records. | Unauthorized access to audit records is prevented. |
 
 ---
 
@@ -1038,7 +1062,7 @@ Project completion additionally requires:
 - All agreed functional requirements implemented.
 - NFR validation completed.
 - AI evaluation results documented.
-- Security scans completed.
+- Dependency security scans completed.
 - Docker Compose deployment validated.
 - README completed.
 - Model Card completed.
@@ -1051,24 +1075,23 @@ Project completion additionally requires:
 
 # 22. Documentation Deliverables
 
-The project documentation will include:
-
 | Document | Purpose |
 |---|---|
 | `README.md` | Project overview, setup, architecture, execution, and usage |
-| `spec.md` | Approved software requirements specification |
+| `spec.md` | Software requirements specification |
+| `plan.md` | Implementation phases and progress |
 | `architecture.md` | Detailed architecture and design decisions |
 | `model_card.md` | Model information, capabilities, limitations, and usage |
 | `prompt_card.md` | Prompt design and guardrail documentation |
 | `AI_USAGE_LOG.md` | AI-assisted development activities and human contributions |
 
-The README must also document known limitations and distinguish AI-generated contributions from human implementation and verification.
+The README must document known limitations and distinguish AI-generated contributions from human implementation and verification.
 
 ---
 
 # 23. Known Limitations
 
-The following limitations must be considered during implementation:
+The following limitations must be considered:
 
 1. Gemini API availability and free-tier quotas may affect AI operations.
 2. LLM response latency depends partly on external API performance.
@@ -1082,13 +1105,14 @@ The following limitations must be considered during implementation:
 
 # 24. Internship Objective Traceability
 
-The project must demonstrate the following internship objectives.
+The project demonstrates the following internship objectives.
 
 ## Objective 1: Full-Stack AI Application
 
 Evidence:
 
-- Approved specification and architecture.
+- Software requirements specification.
+- Modular architecture.
 - FastAPI backend.
 - React frontend.
 - Authentication and role management.
@@ -1096,16 +1120,14 @@ Evidence:
 - AI-powered functionality.
 - Automated testing.
 - Docker deployment.
-- CI pipeline.
 - Logging and metrics.
-- Security scanning.
+- Security and dependency checks.
 - README documentation.
 
 ## Objective 2: Enterprise AI Capabilities
 
 Evidence:
 
-- Problem specification and success metrics.
 - RAG implementation with citations.
 - AI function calling and human approval.
 - Structured AI outputs.
@@ -1121,7 +1143,7 @@ Evidence:
 
 Evidence:
 
-- Completion of three internship checkpoint actions.
+- Completion of internship checkpoint actions.
 - Final README.
 - Final automated testing.
 - Final deployment validation.
@@ -1132,12 +1154,12 @@ The three checkpoint actions must be recorded individually using their original 
 
 ---
 
-# 25. Acceptance Baseline
+# 25. Requirements Baseline and Final Review
 
-This specification consolidates the functional requirements, non-functional requirements, approved user stories, evaluation strategy, risk assessment, and architecture decisions reviewed during project planning.
+This specification defines the functional requirements, non-functional requirements, user stories, acceptance criteria, security requirements, architecture, and evaluation strategy of the Enterprise AI Knowledge & Workflow Assistant.
 
-The requirements and architecture are intended to form the implementation baseline.
+The implementation must remain aligned with this requirements baseline.
 
-**Document status: Draft – Pending Final Review.**
+Changes to requirements must be documented and reviewed to prevent uncontrolled scope expansion.
 
-Implementation must not begin until the user explicitly approves this final specification.
+**Document Status: Updated Requirements Baseline – Final Review.**

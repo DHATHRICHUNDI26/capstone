@@ -1,7 +1,11 @@
 ﻿from contextlib import contextmanager
 from types import SimpleNamespace
+
 import pytest
+
 from app.core import observability
+
+
 def test_observe_when_langfuse_disabled(monkeypatch):
     monkeypatch.setattr(observability, "langfuse_client", None)
     with observability.observe(
@@ -58,13 +62,12 @@ def test_operation_exception_propagates(monkeypatch):
         start_as_current_observation=mock_context
     )
     monkeypatch.setattr(observability, "langfuse_client", mock_client)
-    with pytest.raises(ValueError, match="operation failed"):
-        with observability.observe(
-            name="test-operation",
-            as_type="span",
-            model="test-model",
-        ):
-            raise ValueError("operation failed")
+    with pytest.raises(ValueError, match="operation failed"), observability.observe(
+        name="test-operation",
+        as_type="span",
+        model="test-model",
+    ):
+        raise ValueError("operation failed")
 def test_update_observation_failure_is_non_fatal():
     class FailingObservation:
         def update(self, **kwargs):

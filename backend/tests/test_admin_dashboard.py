@@ -1,11 +1,15 @@
 from types import SimpleNamespace
 from unittest.mock import MagicMock
+
 import pytest
 from fastapi.testclient import TestClient
-from app.main import app
+
+from app.api.v1.endpoints import admin
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
-from app.api.v1.endpoints import admin
+from app.main import app
+
+
 @pytest.fixture(autouse=True)
 def clear_dependency_overrides():
     app.dependency_overrides.clear()

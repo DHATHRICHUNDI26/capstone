@@ -1,8 +1,12 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
+
 import pytest
-from app.core.security import create_access_token
+
+from app.core.security import create_access_token, verify_password
+
+
 def make_user(role_name="Employee"):
     return SimpleNamespace(
         id=uuid4(),
@@ -11,7 +15,7 @@ def make_user(role_name="Employee"):
         password_hash="this-must-not-be-exposed",
         role=SimpleNamespace(name=role_name),
         is_active=True,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
 def auth_headers(user):
     token = create_access_token(str(user.id))
@@ -94,7 +98,9 @@ def test_empty_user_list(client, mock_db):
         "page_size": 20,
         "total_pages": 0,
     }
-from app.core.security import verify_password
+
+
+
 def test_admin_can_create_user(client, mock_db):
     admin = make_user("Admin")
     role = SimpleNamespace(id=2, name="Employee")
@@ -202,11 +208,10 @@ def test_create_user_rejects_invalid_payload(client, mock_db):
     )
     assert response.status_code == 422
     mock_db.add.assert_not_called()
-from datetime import datetime, timezone
 def test_admin_can_get_user_details(client, mock_db):
     admin = make_user("Admin")
     employee = make_user("Employee")
-    employee.created_at = datetime.now(timezone.utc)
+    employee.created_at = datetime.now(UTC)
     mock_db.scalar.side_effect = [admin, employee]
     response = client.get(
         f"/api/v1/users/{employee.id}",

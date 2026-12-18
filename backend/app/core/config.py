@@ -59,8 +59,7 @@ class Settings(BaseSettings):
         if self.jwt_algorithm != "HS256":
             raise ValueError("Only HS256 is supported.")
 
-        if self.app_env.strip().lower() in {"production", "prod"}:
-            if self.debug:
+        if self.app_env.strip().lower() in {"production", "prod"} and self.debug:
                 raise ValueError("Debug mode must be disabled in production.")
 
         return self

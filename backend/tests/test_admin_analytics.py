@@ -1,9 +1,13 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import SimpleNamespace
 from uuid import uuid4
+
 import pytest
+
 from app.core.dependencies import get_current_user
 from app.main import app
+
+
 @pytest.fixture
 def authenticated_admin(admin_user):
     app.dependency_overrides[get_current_user] = lambda: admin_user
@@ -38,7 +42,7 @@ def test_ai_usage_returns_summary_groupings_and_records(
 ):
     usage_id = uuid4()
     user_id = uuid4()
-    created_at = datetime.now(timezone.utc)
+    created_at = datetime.now(UTC)
     summary = {
         "total_requests": 2,
         "successful_requests": 1,
@@ -139,7 +143,7 @@ def test_audit_logs_returns_paginated_records(
     audit_id = uuid4()
     user_id = uuid4()
     entity_id = uuid4()
-    created_at = datetime.now(timezone.utc)
+    created_at = datetime.now(UTC)
     audit_record = SimpleNamespace(
         id=audit_id,
         user_id=user_id,
@@ -215,7 +219,7 @@ def test_document_processing_logs_returns_paginated_records(
 ):
     log_id = uuid4()
     document_id = uuid4()
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
 
     processing_log = SimpleNamespace(
         id=log_id,

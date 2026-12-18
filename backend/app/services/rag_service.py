@@ -1,9 +1,10 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import uuid4
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.observability import observe, update_observation
 from app.models.document import Document
 from app.models.document_role_permissions import DocumentRolePermission
 from app.models.user import User
@@ -13,8 +14,6 @@ from app.schemas.rag import (
 )
 from app.services.vector_store import vector_store
 from app.shared.ai_service import ai_service
-from app.core.observability import observe, update_observation
-
 
 NO_INFORMATION_ANSWER = (
     "The information is not available in the documents "
@@ -73,7 +72,7 @@ def _query_documents(
         raise ValueError("Question cannot be empty.")
 
     query_id = uuid4()
-    created_at = datetime.now(timezone.utc)
+    created_at = datetime.now(UTC)
 
     # Step 1: Determine which completed documents the user can access.
     accessible_document_ids = get_accessible_document_ids(

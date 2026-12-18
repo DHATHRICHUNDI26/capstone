@@ -1,18 +1,20 @@
 from datetime import datetime
-from uuid import UUID
 from math import ceil
+from uuid import UUID
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
+
 from app.core.database import get_db
 from app.core.dependencies import require_roles
 from app.models.ai_usage_log import AIUsageLog
 from app.models.approval import Approval
 from app.models.audit_log import AuditLog
 from app.models.document import Document
+from app.models.document_processing_log import DocumentProcessingLog
 from app.models.user import User
 
-from app.models.document_processing_log import DocumentProcessingLog
 router = APIRouter(
     prefix="/admin",
     tags=["Administration"],

@@ -1,6 +1,9 @@
 ﻿import pytest
+
 from app.core.config import settings
 from app.services.vector_store import VectorStore
+
+
 @pytest.fixture
 def vector_store(tmp_path, monkeypatch):
     test_directory = tmp_path / "chroma_test"

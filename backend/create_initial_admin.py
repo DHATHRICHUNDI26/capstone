@@ -1,8 +1,10 @@
-﻿from datetime import datetime, timezone
+﻿from datetime import UTC, datetime
 from getpass import getpass
+
 from app.core.database import SessionLocal
-from app.models import Role, User
 from app.core.security import get_password_hash
+from app.models import Role, User
+
 db = SessionLocal()
 try:
     print("INITIAL ADMIN ACCOUNT CREATION")
@@ -22,7 +24,7 @@ try:
         raise ValueError("Password cannot be empty.")
     if password != confirm_password:
         raise ValueError("Passwords do not match.")
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     admin = User(
         full_name=full_name,
         email=email,

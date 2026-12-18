@@ -1,14 +1,12 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-
-
-from app.core.rate_limiter import limiter
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
+from app.core.rate_limiter import limiter
 from app.core.security import (
     create_access_token,
     verify_password,
@@ -20,7 +18,6 @@ from app.schemas.auth import (
     LoginResponse,
     UserProfile,
 )
-
 
 router = APIRouter(
     prefix="/auth",
@@ -57,7 +54,7 @@ def login(
             detail="Account is inactive",
         )
 
-    user.last_login_at = datetime.now(timezone.utc)
+    user.last_login_at = datetime.now(UTC)
     db.commit()
     db.refresh(user)
 

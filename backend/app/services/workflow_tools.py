@@ -1,4 +1,5 @@
 ﻿from google.genai import types
+
 WORKFLOW_FUNCTIONS = [
     types.FunctionDeclaration(
         name="create_support_request",

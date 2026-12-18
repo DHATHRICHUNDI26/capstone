@@ -1,6 +1,6 @@
-import jwt
 from uuid import UUID
 
+import jwt
 from fastapi import Depends, HTTPException, status
 from fastapi.security import (
     HTTPAuthorizationCredentials,
@@ -45,7 +45,7 @@ def get_current_user(
         user_id = UUID(subject)
 
     except (jwt.InvalidTokenError, ValueError, TypeError):
-        raise credentials_exception
+        raise credentials_exception from None
 
     user = db.scalar(
         select(User).where(User.id == user_id)

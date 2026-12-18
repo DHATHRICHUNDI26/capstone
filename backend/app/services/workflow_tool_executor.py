@@ -1,10 +1,16 @@
 ﻿from uuid import UUID
+
 from fastapi import HTTPException, Request
 from pydantic import ValidationError
 from sqlalchemy.orm import Session
-from app.api.v1.endpoints.workflows import create_support_request_proposal
+
 from app.models.support_request import SupportRequest
 from app.schemas.workflow import SupportRequestProposalCreate
+from app.services.workflow_proposal_service import (
+    create_support_request_proposal_record,
+)
+
+
 def execute_workflow_tool(
     function_name: str,
     arguments: dict,
@@ -26,12 +32,12 @@ def execute_workflow_tool(
             )
         try:
             payload = SupportRequestProposalCreate.model_validate(arguments)
-        except ValidationError:
+        except ValidationError as exc:
             raise HTTPException(
                 status_code=400,
                 detail="Invalid support request arguments.",
-            )
-        result = create_support_request_proposal(
+            ) from exc
+        result = create_support_request_proposal_record(
             payload=payload,
             request=request,
             db=db,
@@ -57,11 +63,11 @@ def execute_workflow_tool(
             )
         try:
             support_request_uuid = UUID(request_id)
-        except ValueError:
+        except ValueError as exc:
             raise HTTPException(
                 status_code=400,
                 detail="Invalid support request ID.",
-            )
+            ) from exc
         query = db.query(SupportRequest).filter(
             SupportRequest.id == support_request_uuid
         )

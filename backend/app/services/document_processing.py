@@ -1,12 +1,15 @@
 ﻿import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from uuid import UUID
+
 from sqlalchemy import func, select
+
 from app.core.database import SessionLocal
 from app.models.document import Document
 from app.models.document_processing_log import DocumentProcessingLog
 from app.services.document_indexing import index_document
 from app.services.vector_store import vector_store
+
 logger = logging.getLogger(__name__)
 def process_document(document_id: str) -> None:
     """
@@ -40,7 +43,7 @@ def process_document(document_id: str) -> None:
             )
         )
         attempt_number = (previous_attempt or 0) + 1
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         # Create processing log.
         processing_log = DocumentProcessingLog(
             document_id=document_uuid,
@@ -72,7 +75,7 @@ def process_document(document_id: str) -> None:
                 user_id=uploaded_by,
             )
             # Mark processing as successful.
-            completed_at = datetime.now(timezone.utc)
+            completed_at = datetime.now(UTC)
             processing_log.status = "completed"
             processing_log.completed_at = completed_at
             processing_log.error_message = None
@@ -89,7 +92,7 @@ def process_document(document_id: str) -> None:
                 document_id,
             )
             # Record the failed attempt.
-            failed_at = datetime.now(timezone.utc)
+            failed_at = datetime.now(UTC)
             failed_document = db.get(Document, document_uuid)
             failed_log = db.scalar(
                 select(DocumentProcessingLog).where(
