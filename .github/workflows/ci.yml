@@ -27,7 +27,7 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: uv sync --frozen
-            - name: Run backend tests
+      - name: Run backend tests
         working-directory: backend
         env:
           APP_NAME: "Enterprise AI Knowledge Workflow Assistant"
