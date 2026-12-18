@@ -1,9 +1,12 @@
 from datetime import datetime, timezone
+from types import SimpleNamespace
 from uuid import uuid4
 
 import pytest
 
 from app.core.security import create_access_token
+from app.core.dependencies import get_rag_service
+from app.main import app
 from app.schemas.rag import (
     RAGQueryResponse,
     RAGSourceResponse,
@@ -40,17 +43,19 @@ def test_authorized_roles_can_query(
     monkeypatch,
     role_name,
 ):
-    from app.api.v1.endpoints import rag
-
     test_user.role.name = role_name
     mock_db.scalar.return_value = test_user
 
     expected_response = make_response()
 
-    monkeypatch.setattr(
-        rag,
-        "query_documents",
-        lambda **kwargs: expected_response,
+    mock_rag_service = SimpleNamespace(
+        query_documents=lambda **kwargs: expected_response
+    )
+
+    monkeypatch.setitem(
+        app.dependency_overrides,
+        get_rag_service,
+        lambda: mock_rag_service,
     )
 
     token = create_access_token(str(test_user.id))

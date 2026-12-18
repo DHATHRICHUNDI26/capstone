@@ -12,7 +12,9 @@ from sqlalchemy.orm import Session
 from app.core.database import get_db
 from app.core.security import decode_access_token
 from app.models.user import User
-
+from app.services.rag_service import RAGService
+from app.services.vector_store import vector_store
+from app.shared.ai_service import ai_service
 
 bearer_scheme = HTTPBearer(auto_error=False)
 
@@ -77,3 +79,10 @@ def require_roles(*allowed_roles: str):
         return current_user
 
     return role_checker
+def get_rag_service() -> RAGService:
+    """Provide the RAG service using shared application instances."""
+
+    return RAGService(
+        ai_service=ai_service,
+        vector_store=vector_store,
+    )

@@ -60,8 +60,14 @@ def _query_documents(
     db: Session,
     current_user: User,
     question: str,
+    ai_service_instance=None,
+    vector_store_instance=None,
 ) -> RAGQueryResponse:
     """Retrieve authorized document context and generate an answer."""
+
+    # Use injected dependencies, falling back to existing shared instances.
+    ai = ai_service_instance or ai_service
+    store = vector_store_instance or vector_store
 
     if not question.strip():
         raise ValueError("Question cannot be empty.")
@@ -86,7 +92,7 @@ def _query_documents(
         )
 
     # Step 2: Generate the query embedding.
-    query_embedding = ai_service.generate_query_embedding(
+    query_embedding = ai.generate_query_embedding(
         query=question,
         user_id=current_user.id,
     )
@@ -98,18 +104,19 @@ def _query_documents(
         model="chromadb",
         metadata={"top_k": 5},
     ) as retrieval_observation:
-        search_results = vector_store.query_chunks(
+        search_results = store.query_chunks(
             query_embedding=query_embedding,
             n_results=5,
             document_ids=accessible_document_ids,
         )
+
         retrieved_ids = search_results.get("ids", [[]])[0]
+
         update_observation(
             retrieval_observation,
             output={"retrieved_chunk_count": len(retrieved_ids)},
         )
 
-    result_ids = search_results.get("ids", [[]])[0]
     result_documents = search_results.get("documents", [[]])[0]
     result_metadatas = search_results.get("metadatas", [[]])[0]
     result_distances = search_results.get("distances", [[]])[0]
@@ -135,9 +142,7 @@ def _query_documents(
 
     documents = db.scalars(
         select(Document).where(
-            Document.id.in_(
-                retrieved_document_ids
-            ),
+            Document.id.in_(retrieved_document_ids),
             Document.processing_status == "completed",
         )
     ).all()
@@ -211,7 +216,7 @@ def _query_documents(
     # Step 6: Generate an answer using authorized context only.
     context = "\n\n".join(context_parts)
 
-    answer = ai_service.generate_answer(
+    answer = ai.generate_answer(
         question=question,
         context=context,
         user_id=current_user.id,
@@ -225,12 +230,17 @@ def _query_documents(
         sources=sources,
         created_at=created_at,
     )
+
+
 def query_documents(
     db: Session,
     current_user: User,
     question: str,
+    ai_service_instance=None,
+    vector_store_instance=None,
 ) -> RAGQueryResponse:
     """Run the complete RAG pipeline under one Langfuse trace."""
+
     with observe(
         name="rag-query",
         as_type="chain",
@@ -244,4 +254,28 @@ def query_documents(
             db=db,
             current_user=current_user,
             question=question,
+            ai_service_instance=ai_service_instance,
+            vector_store_instance=vector_store_instance,
+        )
+
+
+class RAGService:
+    """RAG service with injectable AI and vector-store dependencies."""
+
+    def __init__(self, ai_service, vector_store):
+        self.ai_service = ai_service
+        self.vector_store = vector_store
+
+    def query_documents(
+        self,
+        db: Session,
+        current_user: User,
+        question: str,
+    ) -> RAGQueryResponse:
+        return query_documents(
+            db=db,
+            current_user=current_user,
+            question=question,
+            ai_service_instance=self.ai_service,
+            vector_store_instance=self.vector_store,
         )

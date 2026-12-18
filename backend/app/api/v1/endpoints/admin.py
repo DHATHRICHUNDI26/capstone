@@ -1,4 +1,5 @@
 from datetime import datetime
+from uuid import UUID
 from math import ceil
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import case, func, select
@@ -10,6 +11,8 @@ from app.models.approval import Approval
 from app.models.audit_log import AuditLog
 from app.models.document import Document
 from app.models.user import User
+
+from app.models.document_processing_log import DocumentProcessingLog
 router = APIRouter(
     prefix="/admin",
     tags=["Administration"],
@@ -280,6 +283,96 @@ def get_audit_logs(
                 "details": record.details,
                 "ip_address": record.ip_address,
                 "created_at": record.created_at,
+            }
+            for record in records
+        ],
+        "total": total,
+        "page": page,
+        "page_size": page_size,
+        "total_pages": ceil(total / page_size) if total else 0,
+    }
+@router.get("/document-processing-logs")
+def get_document_processing_logs(
+    start_date: datetime | None = None,
+    end_date: datetime | None = None,
+    processing_status: str | None = Query(
+        default=None,
+        alias="status",
+        pattern="^(processing|completed|failed)$",
+    ),
+    document_id: UUID | None = None,
+    page: int = Query(default=1, ge=1),
+    page_size: int = Query(default=20, ge=1, le=100),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_roles("Admin")),
+):
+    _validate_date_range(start_date, end_date)
+
+    filters = []
+
+    if start_date:
+        filters.append(
+            DocumentProcessingLog.started_at >= start_date
+        )
+
+    if end_date:
+        filters.append(
+            DocumentProcessingLog.started_at <= end_date
+        )
+
+    if processing_status:
+        filters.append(
+            DocumentProcessingLog.status == processing_status
+        )
+
+    if document_id:
+        filters.append(
+            DocumentProcessingLog.document_id == document_id
+        )
+
+    total = db.scalar(
+        select(func.count())
+        .select_from(DocumentProcessingLog)
+        .where(*filters)
+    ) or 0
+
+    records = db.execute(
+        select(
+            DocumentProcessingLog,
+            Document.title.label("document_title"),
+            Document.original_filename.label("original_filename"),
+        )
+        .join(
+            Document,
+            Document.id == DocumentProcessingLog.document_id,
+        )
+        .where(*filters)
+        .order_by(
+            DocumentProcessingLog.started_at.desc(),
+            DocumentProcessingLog.id,
+        )
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+
+    return {
+        "items": [
+            {
+                "id": str(record.DocumentProcessingLog.id),
+                "document_id": str(
+                    record.DocumentProcessingLog.document_id
+                ),
+                "document_title": record.document_title,
+                "original_filename": record.original_filename,
+                "attempt_number": (
+                    record.DocumentProcessingLog.attempt_number
+                ),
+                "status": record.DocumentProcessingLog.status,
+                "started_at": record.DocumentProcessingLog.started_at,
+                "completed_at": record.DocumentProcessingLog.completed_at,
+                "error_message": (
+                    record.DocumentProcessingLog.error_message
+                ),
             }
             for record in records
         ],

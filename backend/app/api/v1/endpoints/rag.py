@@ -2,13 +2,16 @@ from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
-from app.core.dependencies import require_roles
+from app.core.dependencies import (
+    get_rag_service,
+    require_roles,
+)
 from app.models.user import User
 from app.schemas.rag import (
     RAGQueryRequest,
     RAGQueryResponse,
 )
-from app.services.rag_service import query_documents
+from app.services.rag_service import RAGService
 
 
 router = APIRouter(
@@ -27,9 +30,10 @@ def ask_question(
         require_roles("Admin", "Employee", "Viewer")
     ),
     db: Session = Depends(get_db),
+    rag_service: RAGService = Depends(get_rag_service),
 ):
     try:
-        return query_documents(
+        return rag_service.query_documents(
             db=db,
             current_user=current_user,
             question=request.question,

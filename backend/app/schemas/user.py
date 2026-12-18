@@ -17,7 +17,7 @@ class UserListResponse(BaseModel):
 class UserCreateRequest(BaseModel):
     full_name: str = Field(min_length=1, max_length=150)
     email: EmailStr
-    password: str = Field(min_length=1)
+    password: str = Field(min_length=8, max_length=128)
     role: str = Field(min_length=1, max_length=50)
 class UserCreateResponse(BaseModel):
     id: UUID

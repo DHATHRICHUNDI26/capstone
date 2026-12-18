@@ -1,9 +1,12 @@
 from datetime import datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+
+
+from app.core.rate_limiter import limiter
 from app.core.database import get_db
 from app.core.dependencies import get_current_user
 from app.core.security import (
@@ -29,7 +32,9 @@ router = APIRouter(
     "/login",
     response_model=LoginResponse,
 )
+@limiter.limit("5/minute")
 def login(
+    request: Request,
     credentials: LoginRequest,
     db: Session = Depends(get_db),
 ):

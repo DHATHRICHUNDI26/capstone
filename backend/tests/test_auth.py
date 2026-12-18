@@ -1,3 +1,4 @@
+from app.core.rate_limiter import limiter
 from app.core.dependencies import get_current_user
 from app.core.security import create_access_token
 
@@ -105,3 +106,25 @@ def test_inactive_account_profile_returns_403(
 
     assert response.status_code == 403
     assert response.json()["detail"] == "Account is inactive"
+def test_login_rate_limit(client, mock_db):
+    limiter._storage.reset()
+    mock_db.scalar.return_value = None
+
+    try:
+        responses = [
+            client.post(
+                "/api/v1/auth/login",
+                json={
+                    "email": "employee@example.com",
+                    "password": "WrongPassword123!",
+                },
+            )
+            for _ in range(6)
+        ]
+
+        assert [response.status_code for response in responses] == [
+            401, 401, 401, 401, 401, 429
+        ]
+
+    finally:
+        limiter._storage.reset()

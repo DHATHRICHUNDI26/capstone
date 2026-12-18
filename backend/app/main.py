@@ -1,5 +1,8 @@
 ﻿from contextlib import asynccontextmanager
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
+from app.core.rate_limiter import limiter
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -33,6 +36,12 @@ app = FastAPI(
     debug=settings.debug,
     version="1.0.0",
     lifespan=lifespan,
+)
+app.state.limiter = limiter
+
+app.add_exception_handler(
+    RateLimitExceeded,
+    _rate_limit_exceeded_handler,
 )
 app.add_middleware(
     CORSMiddleware,

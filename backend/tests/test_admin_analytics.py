@@ -191,3 +191,127 @@ def test_audit_logs_rejects_invalid_date_range(
     assert response.status_code == 422
     mock_db.scalar.assert_not_called()
     mock_db.scalars.assert_not_called()
+def test_document_processing_logs_requires_authentication(client):
+    response = client.get(
+        "/api/v1/admin/document-processing-logs"
+    )
+    assert response.status_code == 401
+
+
+def test_document_processing_logs_rejects_non_admin(
+    client,
+    authenticated_employee,
+):
+    response = client.get(
+        "/api/v1/admin/document-processing-logs"
+    )
+    assert response.status_code == 403
+
+
+def test_document_processing_logs_returns_paginated_records(
+    client,
+    mock_db,
+    authenticated_admin,
+):
+    log_id = uuid4()
+    document_id = uuid4()
+    started_at = datetime.now(timezone.utc)
+
+    processing_log = SimpleNamespace(
+        id=log_id,
+        document_id=document_id,
+        attempt_number=1,
+        status="failed",
+        started_at=started_at,
+        completed_at=started_at,
+        error_message="Unable to process document",
+    )
+
+    row = SimpleNamespace(
+        DocumentProcessingLog=processing_log,
+        document_title="Employee Handbook",
+        original_filename="handbook.pdf",
+    )
+
+    mock_db.scalar.return_value = 1
+    mock_db.execute.return_value.all.return_value = [row]
+
+    response = client.get(
+        "/api/v1/admin/document-processing-logs",
+        params={
+            "status": "failed",
+            "document_id": str(document_id),
+            "page": 1,
+            "page_size": 20,
+        },
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["total"] == 1
+    assert data["page"] == 1
+    assert data["page_size"] == 20
+    assert data["total_pages"] == 1
+
+    item = data["items"][0]
+
+    assert item["id"] == str(log_id)
+    assert item["document_id"] == str(document_id)
+    assert item["document_title"] == "Employee Handbook"
+    assert item["original_filename"] == "handbook.pdf"
+    assert item["attempt_number"] == 1
+    assert item["status"] == "failed"
+    assert item["error_message"] == "Unable to process document"
+
+
+def test_document_processing_logs_rejects_invalid_date_range(
+    client,
+    mock_db,
+    authenticated_admin,
+):
+    response = client.get(
+        "/api/v1/admin/document-processing-logs",
+        params={
+            "start_date": "2026-12-20T00:00:00Z",
+            "end_date": "2026-12-10T00:00:00Z",
+        },
+    )
+
+    assert response.status_code == 422
+    mock_db.scalar.assert_not_called()
+    mock_db.execute.assert_not_called()
+
+
+def test_document_processing_logs_rejects_invalid_status(
+    client,
+    authenticated_admin,
+):
+    response = client.get(
+        "/api/v1/admin/document-processing-logs",
+        params={"status": "unknown"},
+    )
+
+    assert response.status_code == 422
+
+
+def test_document_processing_logs_returns_empty_results(
+    client,
+    mock_db,
+    authenticated_admin,
+):
+    mock_db.scalar.return_value = 0
+    mock_db.execute.return_value.all.return_value = []
+
+    response = client.get(
+        "/api/v1/admin/document-processing-logs"
+    )
+
+    assert response.status_code == 200
+
+    data = response.json()
+
+    assert data["items"] == []
+    assert data["total"] == 0
+    assert data["total_pages"] == 0
