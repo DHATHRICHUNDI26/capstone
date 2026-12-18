@@ -27,8 +27,15 @@ jobs:
       - name: Install backend dependencies
         working-directory: backend
         run: uv sync --frozen
-      - name: Run backend tests
+            - name: Run backend tests
         working-directory: backend
+        env:
+          APP_NAME: "Enterprise AI Knowledge Workflow Assistant"
+          DB_HOST: "localhost"
+          DB_NAME: "test_db"
+          DB_USER: "test_user"
+          DB_PASSWORD: "test_password"
+          JWT_SECRET_KEY: "ci-test-secret-key-not-for-production-use-123456789"
         run: uv run pytest
   frontend:
     name: Frontend Checks
