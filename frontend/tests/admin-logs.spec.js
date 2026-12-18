@@ -1,5 +1,7 @@
 import { test, expect } from "@playwright/test";
 
+// Match API requests regardless of whether the frontend uses localhost
+// or 127.0.0.1.
 const API_URL = "**/api/v1";
 
 const adminUser = {
@@ -153,6 +155,8 @@ async function mockAdminSession(page) {
   });
 }
 
+// Shared admin login helper.
+// Wait for authenticated admin navigation before continuing.
 async function loginAsAdmin(page) {
   await page.goto("/login");
 
@@ -160,6 +164,10 @@ async function loginAsAdmin(page) {
   await page.getByLabel("Password").fill("test-password");
 
   await page.getByRole("button", { name: "Sign In" }).click();
+
+  await expect(
+    page.getByRole("link", { name: "Admin Logs" }),
+  ).toBeVisible();
 }
 
 test.describe("Admin Logs", () => {
@@ -182,13 +190,14 @@ test.describe("Admin Logs", () => {
     await mockAdminSession(page);
 
     await loginAsAdmin(page);
+
     await page.goto("/admin/logs");
 
     await page.getByRole("tab", { name: "Audit Logs" }).click();
 
     await expect(page.getByText("document_uploaded")).toBeVisible();
 
-    // Audit details are inside a collapsed HTML <details> element.
+    // Expand the collapsed audit details.
     await page.getByText("View details").click();
 
     await expect(page.getByText("policy.pdf")).toBeVisible();
@@ -198,6 +207,7 @@ test.describe("Admin Logs", () => {
     await mockAdminSession(page);
 
     await loginAsAdmin(page);
+
     await page.goto("/admin/logs");
 
     await page
