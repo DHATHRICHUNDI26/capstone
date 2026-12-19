@@ -1,0 +1,82 @@
+Run started:2026-12-19 08:35:42.906740+00:00
+
+Test results:
+>> Issue: [B106:hardcoded_password_funcarg] Possible hardcoded password: 'bearer'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b106_hardcoded_password_funcarg.html
+   Location: app\api\v1\endpoints\auth.py:65:11
+64	        access_token=access_token,
+65	        token_type="bearer",
+66	        user=UserProfile(
+67	            id=user.id,
+68	            full_name=user.full_name,
+69	            email=user.email,
+70	            role=user.role.name,
+71	        ),
+72	    )
+73	
+74	
+75	@router.get(
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'input'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\core\observability.py:121:8
+120	    field_mapping = {
+121	        "prompt_token_count": "input",
+122	        "response_token_count": "output",
+123	        "total_token_count": "total",
+124	    }
+125	
+126	    usage = {}
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'output'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\core\observability.py:122:8
+121	        "prompt_token_count": "input",
+122	        "response_token_count": "output",
+123	        "total_token_count": "total",
+124	    }
+125	
+126	    usage = {}
+127	
+
+--------------------------------------------------
+>> Issue: [B105:hardcoded_password_string] Possible hardcoded password: 'total'
+   Severity: Low   Confidence: Medium
+   CWE: CWE-259 (https://cwe.mitre.org/data/definitions/259.html)
+   More Info: https://bandit.readthedocs.io/en/1.9.4/plugins/b105_hardcoded_password_string.html
+   Location: app\core\observability.py:123:8
+122	        "response_token_count": "output",
+123	        "total_token_count": "total",
+124	    }
+125	
+126	    usage = {}
+127	
+128	    for gemini_field, langfuse_field in field_mapping.items():
+
+--------------------------------------------------
+
+Code scanned:
+	Total lines of code: 4129
+	Total lines skipped (#nosec): 0
+	Total potential issues skipped due to specifically being disabled (e.g., #nosec BXXX): 0
+
+Run metrics:
+	Total issues (by severity):
+		Undefined: 0
+		Low: 4
+		Medium: 0
+		High: 0
+	Total issues (by confidence):
+		Undefined: 0
+		Low: 0
+		Medium: 4
+		High: 0
+Files skipped (0):
